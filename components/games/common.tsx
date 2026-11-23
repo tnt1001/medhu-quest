@@ -108,7 +108,10 @@ export function Scattered({ n, item, seed, size = 52 }: { n: number; item: Item;
 
 // The progress bar shows the current arc's treat (modaks in Arc 1, arrows in Arc 2).
 let progressItem: Item = "modak";
-export function setProgressItem(item: Item) { progressItem = item; }
+let arcNow = 1;
+export function setProgressItem(item: Item) { progressItem = item; arcNow = item === "lotus" ? 3 : item === "arrow" ? 2 : 1; }
+/** Which arc's world the current chapter is in (1 Ganesha, 2 Ram, 3 Durga). */
+export const currentArc = () => arcNow;
 
 export function Progress({ total, at }: { total: number; at: number }) {
   return (

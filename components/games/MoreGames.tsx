@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ItemArt } from "@/components/Art";
 import { MooshakArt } from "@/components/Cast";
 import { CountDemo } from "@/components/Learn";
-import { say, sayNumber, sfx } from "@/lib/audio";
+import { ask, say, sayNumber, sfx } from "@/lib/audio";
 import { P } from "@/lib/phrases";
 import { NumberChoices, Progress, emptyResult, merge, shuffle, type Result } from "./common";
 
@@ -46,8 +46,8 @@ export function BalloonGame({ mode, rounds, onDone, guided }: { mode: "count" | 
     // Spread across the width, and start mid-flight (negative delay) so the sky is full from the first second.
     k, color: BALLOON_COLORS[(k + i) % BALLOON_COLORS.length], left: 4 + ((idx * 37) % 78), dur: 6 + (idx % 3), delay: -((idx * 6.5) / total),
   })), [total, i]);
-  useEffect(() => { setPopped([]); setMissed(false); setState("play"); say(mode === "count" ? P.popCount : P.popN(n)); }, [i, n, mode]);
-  useEffect(() => { if (mode === "count" && popped.length === n && state === "play") { setState("ask"); setTimeout(() => say(P.howManyPopped), 400); } }, [popped, n, mode, state]);
+  useEffect(() => { setPopped([]); setMissed(false); setState("play"); ask(mode === "count" ? P.popCount : P.popN(n)); }, [i, n, mode]);
+  useEffect(() => { if (mode === "count" && popped.length === n && state === "play") { setState("ask"); setTimeout(() => ask(P.howManyPopped), 400); } }, [popped, n, mode, state]);
   return (
     <div className="fade-in" key={i}>
       <Progress total={rounds.length} at={i} />
@@ -90,7 +90,7 @@ export function FeedGame({ rounds, onDone, guided }: { rounds: number[]; onDone:
   const [flying, setFlying] = useState<number | null>(null);
   const [missed, setMissed] = useState(false);
   const [state, setState] = useState<"play" | "right" | "full">("play");
-  useEffect(() => { setFed(0); setMissed(false); setState("play"); say(P.feedN(n)); }, [i, n]);
+  useEffect(() => { setFed(0); setMissed(false); setState("play"); ask(P.feedN(n)); }, [i, n]);
   const pile = 12 - fed;
   return (
     <div className="fade-in" key={i}>
@@ -141,7 +141,7 @@ export function MemoryGame({ rounds, onDone }: { rounds: number[][]; onDone: Don
   const [matched, setMatched] = useState<number[]>([]);
   const [misses, setMisses] = useState(0);
   const [bad, setBad] = useState<string[]>([]);
-  useEffect(() => { setOpen([]); setMatched([]); setMisses(0); setBad([]); say(P.memoryStart); }, [i]);
+  useEffect(() => { setOpen([]); setMatched([]); setMisses(0); setBad([]); ask(P.memoryStart); }, [i]);
   const flip = (c: (typeof cards)[number]) => {
     if (open.length >= 2 || open.includes(c.id) || matched.includes(c.n)) return;
     sfx.tap();

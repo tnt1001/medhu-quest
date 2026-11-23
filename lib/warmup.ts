@@ -27,12 +27,12 @@ const ROUND: Record<string, Game> = {
 function reskin(g: Game, item: Item): Game {
   if (item === "modak") return g;
   if (g.type === "feed") return { type: "giveN", item, rounds: g.rounds };
-  if ("item" in g && g.item === "modak") return { ...g, item } as Game;
+  if ("item" in g) return { ...g, item } as Game;
   return g;
 }
 
 export function warmupFor(review: string[], day = 1): Game | null {
-  const item: Item = day >= 13 ? (day % 2 ? "vanara" : "arrow") : "modak";
+  const item: Item = day >= 25 ? "lotus" : day >= 13 ? (day % 2 ? "vanara" : "arrow") : "modak";
   const parts = review.map((r) => ROUND[r]).filter(Boolean).slice(0, 2).map((g) => reskin(g, item));
   if (parts.length === 0) return null;
   return parts.length === 1 ? parts[0] : { type: "mixed", parts };

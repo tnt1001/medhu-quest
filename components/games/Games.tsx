@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { ItemArt, ShapeArt, Mooshak } from "@/components/Art";
 import type { Game, Item, ShapeName } from "@/content/quests";
 import { CHECK_ITEMS } from "@/content/skills";
-import { say, sayNumber, sfx } from "@/lib/audio";
+import { ask as askQ, askAgain, say, sayNumber, sfx } from "@/lib/audio";
 import { P } from "@/lib/phrases";
 import { NumberChoices, Progress, Scattered, emptyResult, merge, scatter, shuffle, type Result } from "./common";
 import { ConserveDemo, CountDemo, MatchDemo, PatternDemo, ShapeDemo } from "@/components/Learn";
@@ -11,6 +11,7 @@ import Companion from "@/components/Companion";
 import { BalloonGame, FeedGame, MemoryGame } from "./MoreGames";
 import { ArmyGame, CardsGame, HopGame, NOUN, ShieldGame, SizeGame, TensFrame } from "./BattleGames";
 import type { Layout } from "@/content/quests";
+import { CornersGame, GapGame, JudgeGame, NeedGame, PlaceGame, SortGame, WhereGame } from "./DurgaGames";
 
 type Done = (r: Result) => void;
 
@@ -35,8 +36,8 @@ function CountGame({ item, rounds, onDone }: { item: Item; rounds: number[]; onD
   useEffect(() => setTapped([]), [i]);
   const pts = useMemo(() => scatter(n, i + 11), [n, i]);
   const allCounted = tapped.length === n;
-  useEffect(() => { if (i === 0) say(P.tapToCount); }, [i]);
-  useEffect(() => { if (allCounted) setTimeout(() => say(item === "modak" ? P.howManyModaks : P.howMany), 900); }, [allCounted, item]);
+  useEffect(() => { if (i === 0) askQ(P.tapToCount); }, [i]);
+  useEffect(() => { if (allCounted) setTimeout(() => askQ(item === "modak" ? P.howManyModaks : P.howMany), 900); }, [allCounted, item]);
   return (
     <div className="fade-in" key={i}>
       <Progress total={rounds.length} at={i} />
@@ -109,7 +110,7 @@ function FlashGame({ item, layout, rounds, onDone }: { item: Item; layout: Layou
   const go = () => {
     setPhase("show");
     sfx.whoosh();
-    setTimeout(() => { setPhase("ask"); sfx.pop(); say(P.howManySaw); }, 2000);
+    setTimeout(() => { setPhase("ask"); sfx.pop(); askQ(P.howManySaw); }, 2000);
   };
   return (
     <div className="fade-in" key={i}>
@@ -139,7 +140,7 @@ function GiveNGame({ item, rounds, onDone, guided }: { item: Item; rounds: numbe
   const [missed, setMissed] = useState(false);
   const [state, setState] = useState<"play" | "right" | "wrong">("play");
   useEffect(() => { setPlate(0); setMissed(false); setState("play"); }, [i]);
-  useEffect(() => { say(item === "modak" ? P.giveN(n) : P.sendN(n)); }, [n, i, item]);
+  useEffect(() => { askQ(item === "modak" ? P.giveN(n) : P.sendN(n)); }, [n, i, item]);
   const pile = 12 - plate;
   return (
     <div className="fade-in" key={i}>
@@ -216,7 +217,7 @@ function ConserveGame({ item, rounds, onDone }: { item: Item; rounds: number[]; 
       </div>
       {phase === "row" && (
         <div className="center" style={{ marginTop: 14 }}>
-          <button className="btn" onClick={() => { setPhase("shake"); sfx.whoosh(); say(P.shakeWeb); setTimeout(() => setPhase("ask"), 1200); }}>Make wind!</button>
+          <button className="btn" onClick={() => { setPhase("shake"); sfx.whoosh(); askQ(P.shakeWeb); setTimeout(() => setPhase("ask"), 1200); }}>Make wind!</button>
         </div>
       )}
       {phase === "ask" && <NumberChoices key={i} answer={n} seed={i + 9} onAnswer={next} explain={<ConserveDemo item={item} n={n} k={i} />} />}
@@ -235,7 +236,7 @@ function CompareGame({ item, rounds, onDone, ask = "more" }: { item: Item; round
   const answer = less ? (a < b ? 0 : 1) : (a > b ? 0 : 1);
   const target = less ? Math.min(a, b) : Math.max(a, b);
   const grp = item === "modak" ? "plate" : "group";
-  useEffect(() => { say(item === "modak" ? (less ? P.whichLess : P.whichMore) : (less ? P.whichLessG : P.whichMoreG)); }, [i, less, item]);
+  useEffect(() => { askQ(item === "modak" ? (less ? P.whichLess : P.whichMore) : (less ? P.whichLessG : P.whichMoreG)); }, [i, less, item]);
   const Plate = ({ n, side }: { n: number; side: number }) => {
     // Sometimes the smaller group is spread out wide, to make it tricky.
     const wide = n < Math.max(a, b) && i % 2 === 1;
@@ -294,7 +295,7 @@ function PickGame({ item, layout, rounds, onDone }: { item: Item; layout: Layout
   }, [n, i, max]);
   const [wrong, setWrong] = useState<number[]>([]);
   const [done, setDone] = useState(false);
-  useEffect(() => { setWrong([]); setDone(false); say(P.findPlate(n)); }, [i, n]);
+  useEffect(() => { setWrong([]); setDone(false); askQ(P.findPlate(n)); }, [i, n]);
   return (
     <div className="fade-in" key={i}>
       <Progress total={rounds.length} at={i} />
@@ -339,7 +340,7 @@ function PatternGame({ rounds, onDone }: { rounds: string[][]; onDone: Done }) {
   const opts = useMemo(() => shuffle(Array.from(new Set([answer, ...Object.keys(COLORS)])).slice(0, 3), i + 4), [answer, i]);
   const [wrong, setWrong] = useState<string[]>([]);
   const [done, setDone] = useState(false);
-  useEffect(() => { setWrong([]); setDone(false); say(P.whatNext); }, [i]);
+  useEffect(() => { setWrong([]); setDone(false); askQ(P.whatNext); }, [i]);
   return (
     <div className="fade-in" key={i}>
       <Progress total={rounds.length} at={i} />
@@ -390,7 +391,7 @@ function ShapesGame({ rounds, onDone }: { rounds: ShapeName[]; onDone: Done }) {
   const [misses, setMisses] = useState(0);
   const [flash, setFlash] = useState<number | null>(null);
   useEffect(() => { setFound([]); setMisses(0); }, [i]);
-  useEffect(() => { say(P.findShapes(target)); }, [target]);
+  useEffect(() => { askQ(P.findShapes(target)); }, [target]);
   return (
     <div className="fade-in" key={i}>
       <Progress total={rounds.length} at={i} />
@@ -469,6 +470,13 @@ const HINTS: Record<string, string> = {
   army: "Start with the first number, then count on or count back.",
   cards: "Which number comes later when you count? That one is bigger!",
   size: "Find the tiniest one first!",
+  judge: "Count to check before you decide!",
+  gap: "Say the numbers out loud like a song.",
+  place: "Small numbers live on the left, big ones on the right.",
+  corners: "Tap each pointy corner once, then count.",
+  where: "Look where the lion is: on top, under, beside?",
+  sort: "Look for just ONE thing: the colour or the kind.",
+  need: "Count on from what's there to the number we need.",
 };
 
 export function GamePlayer({ game, onDone, guided = false, companion = true }: { game: Game; onDone: Done; guided?: boolean; companion?: boolean }) {
@@ -512,11 +520,19 @@ export function GamePlayer({ game, onDone, guided = false, companion = true }: {
       case "army": body = <ArmyGame item={game.item} op={game.op} rounds={game.rounds} onDone={onDone} />; break;
       case "cards": body = <CardsGame rounds={game.rounds} onDone={onDone} />; break;
       case "size": body = <SizeGame rounds={game.rounds} onDone={onDone} />; break;
+      case "judge": body = <JudgeGame item={game.item} rounds={game.rounds} onDone={onDone} />; break;
+      case "gap": body = <GapGame rounds={game.rounds} onDone={onDone} />; break;
+      case "place": body = <PlaceGame max={game.max} rounds={game.rounds} onDone={onDone} />; break;
+      case "corners": body = <CornersGame rounds={game.rounds} onDone={onDone} />; break;
+      case "where": body = <WhereGame rounds={game.rounds} onDone={onDone} />; break;
+      case "sort": body = <SortGame rounds={game.rounds} onDone={onDone} />; break;
+      case "need": body = <NeedGame item={game.item} rounds={game.rounds} onDone={onDone} />; break;
     }
   }
   return (
     <div>
       {guided && hint && <div className="hintbar">💡 {hint}</div>}
+      {companion && <HearAgain />}
       {body}
       {companion && game.type !== "check" && <Companion hint={guided ? "Let's do it together!" : undefined} />}
     </div>
@@ -532,11 +548,27 @@ export function sliceGame(game: Game, from: number, to?: number): Game | null {
   return { ...game, rounds } as Game;
 }
 
+/* Floating speaker: replays the current question. */
+export function HearAgain() {
+  const [ping, setPing] = useState(0);
+  useEffect(() => {
+    const on = () => setPing((x) => x + 1);
+    window.addEventListener("medhu:ask", on);
+    return () => window.removeEventListener("medhu:ask", on);
+  }, []);
+  return (
+    <button className="hear-again" key={ping} aria-label="Hear the question again" onClick={() => { sfx.tap(); askAgain(); }}>
+      <svg width="30" height="30" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="white" /><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" stroke="white" strokeWidth="2.2" fill="none" strokeLinecap="round" /></svg>
+      <span>Hear again</span>
+    </button>
+  );
+}
+
 /* Mooshak's Mistake: is Mooshak right? */
 export function MistakeRound({ item, shown, claim, onDone }: { item: Item; shown: number; claim: number; onDone: (fixed: boolean) => void }) {
   const [phase, setPhase] = useState<"judge" | "fix" | "done">("judge");
   const [fixedFirst, setFixedFirst] = useState(true);
-  useEffect(() => { say(item === "modak" ? P.mooshakClaim(claim) : P.mooshakClaimG(claim), "mooshak"); }, [claim, item]);
+  useEffect(() => { askQ(item === "modak" ? P.mooshakClaim(claim) : P.mooshakClaimG(claim), "mooshak"); }, [claim, item]);
   return (
     <div className="fade-in">
       <div className="row" style={{ justifyContent: "center" }}>
@@ -564,7 +596,7 @@ export function MistakeRound({ item, shown, claim, onDone }: { item: Item; shown
 }
 
 export function EasyWin({ item, n, onDone }: { item: Item; n: number; onDone: () => void }) {
-  useEffect(() => { say(P.easyOne); }, []);
+  useEffect(() => { askQ(P.easyOne); }, []);
   return (
     <div className="fade-in">
       <p className="big center">Last one!</p>

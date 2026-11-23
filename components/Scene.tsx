@@ -1,4 +1,4 @@
-import { GaneshaArt, HanumanArt, KaaluArt, MooshakArt, RamArt, RavanArt, SpeedLines, Toran, WebArt } from "@/components/Cast";
+import { DurgaArt, GaneshaArt, HanumanArt, LionArt, MahishaArt, KaaluArt, MooshakArt, RamArt, RavanArt, SpeedLines, Toran, WebArt } from "@/components/Cast";
 import { ItemArt } from "@/components/Art";
 import type { Scene as SceneSpec } from "@/content/quests";
 
@@ -11,6 +11,9 @@ const BG: Record<SceneSpec["bg"], { sky: string; ground: string }> = {
   sea: { sky: "linear-gradient(#ffd7a8, #bfe6ff)", ground: "#3b8fd0" },
   lanka: { sky: "linear-gradient(#ff9e7a, #ffd6a8)", ground: "#c7a15a" },
   camp: { sky: "linear-gradient(#bfe3ff, #f1fbff)", ground: "#7cbf6a" },
+  forest: { sky: "linear-gradient(#bdf0d0, #effbe9)", ground: "#4f9e4f" },
+  kailash: { sky: "linear-gradient(#a9c8ff, #f2f7ff)", ground: "#e9f1fb" },
+  fort: { sky: "linear-gradient(#7b5ea8, #e5a1a1)", ground: "#7a6a5a" },
 };
 
 function Backdrop({ bg }: { bg: SceneSpec["bg"] }) {
@@ -86,6 +89,39 @@ function Backdrop({ bg }: { bg: SceneSpec["bg"] }) {
       </>
     );
   }
+  if (bg === "forest") {
+    return (
+      <>
+        {[6, 24, 70, 90].map((x, k) => (
+          <svg key={x} className="sway-slow" style={{ position: "absolute", left: `${x}%`, bottom: "18%", transform: "translateX(-50%)", animationDelay: `${k * 0.7}s` }} width={k % 2 ? 70 : 90} height={k % 2 ? 100 : 130} viewBox="0 0 90 130" aria-hidden="true">
+            <rect x="38" y="80" width="14" height="50" fill="#7a4a24" />
+            <circle cx="45" cy="50" r="34" fill="#3f8f45" /><circle cx="28" cy="66" r="20" fill="#4fa452" /><circle cx="62" cy="66" r="20" fill="#4fa452" />
+            <circle cx="36" cy="40" r="10" fill="#6cc06a" opacity=".7" />
+          </svg>
+        ))}
+      </>
+    );
+  }
+  if (bg === "kailash") {
+    return (
+      <svg style={{ position: "absolute", left: 0, right: 0, bottom: "18%", width: "100%" }} height="150" viewBox="0 0 400 150" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 150 L80 60 L130 100 L210 10 L290 90 L340 50 L400 110 V150 Z" fill="#8fa9d6" />
+        <path d="M185 40 L210 10 L235 40 L222 34 L210 44 L198 34 Z M66 76 L80 60 L94 76 L80 72 Z M328 62 L340 50 L352 62 L340 58 Z" fill="white" />
+        <path d="M0 150 L60 110 L150 130 L250 100 L400 130 V150 Z" fill="#c4d6f2" />
+      </svg>
+    );
+  }
+  if (bg === "fort") {
+    return (
+      <svg style={{ position: "absolute", left: "50%", transform: "translateX(-50%)", bottom: "20%" }} width="240" height="120" viewBox="0 0 240 120" aria-hidden="true">
+        <rect x="20" y="40" width="200" height="80" fill="#5b4a7a" />
+        {Array.from({ length: 10 }, (_, k) => <rect key={k} x={20 + k * 20} y="30" width="12" height="12" fill="#5b4a7a" />)}
+        <rect x="100" y="70" width="40" height="50" rx="20" fill="#2e2440" />
+        <rect x="40" y="10" width="30" height="110" fill="#4a3b6b" /><rect x="170" y="10" width="30" height="110" fill="#4a3b6b" />
+        <circle cx="55" cy="40" r="5" fill="#ffcf5a" className="twinkle" /><circle cx="185" cy="40" r="5" fill="#ffcf5a" className="twinkle" />
+      </svg>
+    );
+  }
   if (bg === "sky") {
     return (
       <>
@@ -108,9 +144,10 @@ export function SceneView({ scene, height = "var(--scene-h)" }: { scene: SceneSp
   const items = scene.items;
   const solo = cast.length === 1 && !!items && items.on !== "web";
   return (
-    <div className="scene" style={{ position: "relative", height, background: bg.sky, borderRadius: 24, overflow: "hidden", border: "3px solid white", boxShadow: "0 6px 0 rgba(0,0,0,.06)" }}>
+    <div className="scene scene3d" style={{ position: "relative", height, background: bg.sky, borderRadius: 24, overflow: "hidden", border: "3px solid white", boxShadow: "0 6px 0 rgba(0,0,0,.06)" }}>
       <Backdrop bg={scene.bg} />
-      <div style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "22%", background: bg.ground }} />
+      <div className="scene-ground" style={{ position: "absolute", left: 0, right: 0, bottom: 0, height: "22%", background: bg.ground }} />
+      <div className="scene-sparkles" aria-hidden="true">{[12, 30, 52, 71, 88].map((x, k) => <i key={x} style={{ left: `${x}%`, animationDelay: `${k * 0.9}s` }} />)}</div>
       {scene.swing && (
         <div className="swing-in" style={{ position: "absolute", left: "6%", top: "12%" }}><SpeedLines /></div>
       )}
@@ -137,8 +174,15 @@ export function SceneView({ scene, height = "var(--scene-h)" }: { scene: SceneSp
           <KaaluArt size={78} />
         </div>
       )}
+      {(cast.includes("durga") || cast.includes("lion") || cast.includes("mahisha")) && (
+        <div className="cast3d" style={{ position: "absolute", left: 0, right: 0, bottom: "3%", display: "flex", justifyContent: cast.length === 1 ? (items ? "flex-start" : "center") : "space-between", alignItems: "flex-end", padding: "0 3%", pointerEvents: "none" }}>
+          {cast.includes("durga") && <div className="breathe"><DurgaArt size={cast.length > 2 ? 100 : 124} /></div>}
+          {cast.includes("lion") && <div className="hop"><LionArt size={cast.length > 2 ? 104 : 130} /></div>}
+          {cast.includes("mahisha") && <div className="stomp"><MahishaArt size={cast.length > 1 ? 130 : 160} /></div>}
+        </div>
+      )}
       {(cast.includes("ram") || cast.includes("hanuman") || cast.includes("ravan")) && (
-        <div style={{ position: "absolute", left: 0, right: 0, bottom: "3%", display: "flex", justifyContent: cast.length === 1 ? (items ? "flex-start" : "center") : "space-between", alignItems: "flex-end", padding: "0 3%", pointerEvents: "none" }}>
+        <div className="cast3d" style={{ position: "absolute", left: 0, right: 0, bottom: "3%", display: "flex", justifyContent: cast.length === 1 ? (items ? "flex-start" : "center") : "space-between", alignItems: "flex-end", padding: "0 3%", pointerEvents: "none" }}>
           {cast.includes("ram") && <div className="bob"><RamArt size={cast.length > 2 ? 92 : 112} /></div>}
           {cast.includes("hanuman") && <div className="hop"><HanumanArt size={cast.length > 2 ? 92 : 108} /></div>}
           {cast.includes("ravan") && <div className="bob"><RavanArt size={cast.length > 1 ? 140 : 180} /></div>}

@@ -53,12 +53,22 @@ export const P = {
   biggerWins: "[dramatic] The bigger number wins the battle! Tap the bigger one.",
   smallToBig: "[cheerfully] Tap from smallest to biggest!",
   whichMoreG: "[curious] Which group has more?",
+  level1: "[excited] Level one! Let's go!",
+  level2: "[excited] Level two! Ready?",
+  bossLevel: "[dramatic] Boss round! Use all your powers!",
+  judgeQ: "[curious] Is that right, or wrong? Check!",
+  gapQ: "[curious] One number ran away! Which one is missing?",
+  placeQ: (n: number) => `[cheerfully] Where does ${n} go? Help the lion run there!`,
+  cornersQ: "[cheerfully] Tap every corner, then tell me how many!",
+  whereQ: (w: string) => `[cheerfully] Find the lion ${w} the table!`,
+  sortQ: (r: string) => `[cheerfully] Tap all the ${r === "lotus" ? "lotuses" : r === "diya" ? "diyas" : r + " ones"}!`,
+  needQ: (n: number) => `[curious] We need ${n}. How many more?`,
   whichLessG: "[curious] Which group has less?",
 };
 
 const NOUNS: Record<string, [string, string]> = {
   modak: ["modak", "modaks"], diya: ["diya", "diyas"], star: ["star", "stars"], laddoo: ["laddoo", "laddoos"],
-  vanara: ["monkey", "monkeys"], stone: ["stone", "stones"], arrow: ["arrow", "arrows"],
+  vanara: ["monkey", "monkeys"], stone: ["stone", "stones"], arrow: ["arrow", "arrows"], lotus: ["lotus", "lotuses"],
 };
 
 const COLORS = ["red", "blue", "yellow", "green"];
@@ -81,7 +91,11 @@ export function allPhrases(): { text: string; voice: Voice }[] {
   add(P.learnIntro);
   for (let n = 1; n <= 10; n++) { add(P.sendN(n)); for (const it of Object.keys(NOUNS)) add(P.thereAre(n, it)); }
   for (let n = 1; n <= 5; n++) add(P.hopN(n));
-  [P.howMany, P.oneMoreQ, P.oneLessQ, P.howManyHiding, P.moreCome, P.someGo, P.biggerWins, P.smallToBig, P.whichMoreG, P.whichLessG].forEach((t) => add(t));
+  for (let n = 0; n <= 20; n++) add(P.placeQ(n));
+  for (let n = 2; n <= 10; n++) add(P.needQ(n));
+  ["on", "under", "next to", "behind", "in front of"].forEach((w) => add(P.whereQ(w)));
+  ["lotus", "diya", "pink", "blue", "yellow"].forEach((r) => add(P.sortQ(r)));
+  [P.howMany, P.oneMoreQ, P.oneLessQ, P.howManyHiding, P.moreCome, P.someGo, P.biggerWins, P.smallToBig, P.whichMoreG, P.whichLessG, P.judgeQ, P.gapQ, P.cornersQ, P.level1, P.level2, P.bossLevel].forEach((t) => add(t));
   for (const q of QUESTS) add(P.newPower(q.power.name));
   for (let n = 1; n <= 12; n++) add(P.mooshakClaimG(n), "mooshak");
   add(P.mooshakHmm, "mooshak");

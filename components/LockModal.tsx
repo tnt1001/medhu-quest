@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { MooshakArt } from "@/components/Cast";
 
-export default function LockModal({ title, need, needDay, onClose }: { title: string; need: string; needDay: number; onClose: () => void }) {
+export default function LockModal({ title, need, needDay, onClose, retry = false }: { title: string; need: string; needDay: number; onClose: () => void; retry?: boolean }) {
   return (
     <div className="modal-bg" onClick={onClose}>
       <div className="modal pop" onClick={(e) => e.stopPropagation()}>
@@ -11,7 +11,7 @@ export default function LockModal({ title, need, needDay, onClose }: { title: st
         </div>
         <MooshakArt size={80} mood="thinking" />
         <p className="title" style={{ marginTop: 6 }}>{title} is locked!</p>
-        <p style={{ fontSize: 17, fontWeight: 700, margin: "6px 0 14px" }}>Games open one by one. Your next game is <b>Game {needDay}: {need}</b>.</p>
+        <p style={{ fontSize: 17, fontWeight: 700, margin: "6px 0 14px" }}>{retry ? <>Play <b>Game {needDay}: {need}</b> again and get 7 out of 10 right to open the next game!</> : <>Games open one by one. Your next game is <b>Game {needDay}: {need}</b>.</>}</p>
         <div className="row" style={{ justifyContent: "center", gap: 10 }}>
           <button className="btn ghost small" onClick={onClose}>OK</button>
           <Link href={`/quest/${needDay}`} className="btn small" style={{ textDecoration: "none" }}>Play Game {needDay}</Link>

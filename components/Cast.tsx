@@ -261,3 +261,108 @@ export function VanaraArt({ size = 40 }: { size?: number }) {
     </svg>
   );
 }
+
+// ---------- Arc 3: Durga vs Mahishasura ----------
+
+export function DurgaArt({ size = 140 }: { size?: number }) {
+  // Eight arms, each holding a gift from the gods; drawn soft and friendly.
+  const arms = [-62, -40, -18, 18, 40, 62];
+  const gifts = ["#f2c230", "#9aa6b2", "#e8576b", "#2f6fd6", "#f28c28", "#2e9d5b"];
+  return (
+    <svg width={size} height={size * 1.1} viewBox="0 0 140 154" aria-label="Goddess Durga">
+      <defs>
+        <radialGradient id="durgaHalo"><stop offset="0" stopColor="#fff3b0" /><stop offset="1" stopColor="#fff3b0" stopOpacity="0" /></radialGradient>
+        <linearGradient id="durgaSari" x1="0" x2="1"><stop offset="0" stopColor="#e2245a" /><stop offset="1" stopColor="#a80f45" /></linearGradient>
+      </defs>
+      <circle cx="70" cy="60" r="58" fill="url(#durgaHalo)" />
+      <ellipse cx="70" cy="148" rx="40" ry="5" fill="rgba(0,0,0,.12)" />
+      {arms.map((a, k) => (
+        <g key={a} transform={`rotate(${a} 70 100)`}>
+          <rect x="66" y="52" width="8" height="48" rx="4" fill="#f4b183" />
+          <circle cx="70" cy="50" r="7" fill={gifts[k]} stroke="white" strokeWidth="2" />
+        </g>
+      ))}
+      <path d="M36 148 L44 100 Q70 88 96 100 L104 148 Z" fill="url(#durgaSari)" />
+      <path d="M40 126 H100" stroke="#f2c230" strokeWidth="5" />
+      <path d="M50 92 Q70 112 90 92" stroke="#f2c230" strokeWidth="4" fill="none" />
+      {/* trident in the front hand */}
+      <path d="M112 30 V120" stroke="#c99a10" strokeWidth="4" />
+      <path d="M102 34 Q102 22 112 18 Q122 22 122 34 M112 18 V8" stroke="#c99a10" strokeWidth="4" fill="none" strokeLinecap="round" />
+      <ellipse cx="104" cy="96" rx="8" ry="16" fill="#f4b183" transform="rotate(-40 104 96)" />
+      <ellipse cx="36" cy="100" rx="8" ry="16" fill="#f4b183" transform="rotate(30 36 100)" />
+      {/* head */}
+      <path d="M44 66 Q40 30 70 28 Q100 30 96 66 L96 96 L44 96 Z" fill="#2b2118" />
+      <circle cx="70" cy="62" r="23" fill="#f4b183" />
+      <path d="M48 52 Q52 36 70 38 Q88 36 92 52 Q80 44 70 46 Q60 44 48 52 Z" fill="#2b2118" />
+      <path d="M48 42 L54 14 L62 28 L70 4 L78 28 L86 14 L92 42 Q70 34 48 42 Z" fill="#f2c230" stroke="#c99a10" strokeWidth="1.5" />
+      <circle cx="70" cy="20" r="4" fill="#e2245a" />
+      <circle cx="70" cy="50" r="2.6" fill="#e2245a" />
+      <ellipse cx="62" cy="62" rx="3.4" ry="4" fill="#2b2118" /><ellipse cx="78" cy="62" rx="3.4" ry="4" fill="#2b2118" />
+      <circle cx="63" cy="60.5" r="1.2" fill="white" /><circle cx="79" cy="60.5" r="1.2" fill="white" />
+      <path d="M63 73 Q70 79 77 73" stroke="#a80f45" strokeWidth="2.6" fill="none" strokeLinecap="round" />
+      <circle cx="56" cy="70" r="3.6" fill="#f7a39a" /><circle cx="84" cy="70" r="3.6" fill="#f7a39a" />
+      <circle cx="47" cy="70" r="3" fill="#f2c230" /><circle cx="93" cy="70" r="3" fill="#f2c230" />
+    </svg>
+  );
+}
+
+export function LionArt({ size = 120 }: { size?: number }) {
+  return (
+    <svg width={size} height={size * 0.8} viewBox="0 0 150 120" aria-label="lion">
+      <ellipse cx="75" cy="114" rx="56" ry="5" fill="rgba(0,0,0,.12)" />
+      <path d="M136 60 Q150 40 142 30" stroke="#d99a2b" strokeWidth="5" fill="none" strokeLinecap="round" />
+      <circle cx="142" cy="28" r="6" fill="#a8641a" />
+      <ellipse cx="90" cy="72" rx="46" ry="26" fill="#f2b544" />
+      {[60, 80, 104, 122].map((x) => <rect key={x} x={x - 6} y="80" width="13" height="32" rx="6" fill="#e9a636" />)}
+      <circle cx="44" cy="54" r="34" fill="#a8641a" />
+      {Array.from({ length: 12 }, (_, k) => {
+        const a = (k / 12) * Math.PI * 2;
+        return <circle key={k} cx={44 + Math.cos(a) * 30} cy={54 + Math.sin(a) * 30} r="9" fill="#c27a22" />;
+      })}
+      <circle cx="44" cy="56" r="22" fill="#f6c25a" />
+      <circle cx="36" cy="51" r="3.2" fill="#2b2118" /><circle cx="52" cy="51" r="3.2" fill="#2b2118" />
+      <circle cx="37" cy="50" r="1" fill="white" /><circle cx="53" cy="50" r="1" fill="white" />
+      <path d="M40 60 L48 60 L44 65 Z" fill="#6b3a1a" />
+      <path d="M38 68 Q44 73 50 68" stroke="#6b3a1a" strokeWidth="2" fill="none" />
+    </svg>
+  );
+}
+
+// Mahishasura: a big, silly buffalo-horned grump. Never scary.
+export function MahishaArt({ size = 150 }: { size?: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 150 150" aria-label="Mahishasura">
+      <ellipse cx="75" cy="144" rx="44" ry="5" fill="rgba(0,0,0,.12)" />
+      <path d="M38 144 L46 96 Q75 84 104 96 L112 144 Z" fill="#4a3b6b" />
+      <path d="M42 120 H108" stroke="#f2c230" strokeWidth="5" />
+      <ellipse cx="36" cy="104" rx="10" ry="18" fill="#6d5a8c" transform="rotate(22 36 104)" />
+      <ellipse cx="114" cy="104" rx="10" ry="18" fill="#6d5a8c" transform="rotate(-22 114 104)" />
+      {/* club */}
+      <rect x="118" y="54" width="8" height="56" rx="4" fill="#8a5a2b" transform="rotate(14 122 82)" />
+      <ellipse cx="130" cy="52" rx="12" ry="16" fill="#6b4220" />
+      {/* horns */}
+      <path d="M44 46 Q20 40 18 14 Q34 30 54 36 Z" fill="#efe6d2" stroke="#b8ab8f" strokeWidth="2" />
+      <path d="M106 46 Q130 40 132 14 Q116 30 96 36 Z" fill="#efe6d2" stroke="#b8ab8f" strokeWidth="2" />
+      <circle cx="75" cy="60" r="32" fill="#6d5a8c" />
+      <ellipse cx="75" cy="76" rx="20" ry="14" fill="#9c88bc" />
+      <circle cx="68" cy="78" r="3" fill="#3a2d55" /><circle cx="82" cy="78" r="3" fill="#3a2d55" />
+      <path d="M56 46 L68 52 M94 46 L82 52" stroke="#2b2118" strokeWidth="3.5" strokeLinecap="round" />
+      <circle cx="64" cy="58" r="4.5" fill="white" /><circle cx="86" cy="58" r="4.5" fill="white" />
+      <circle cx="65" cy="59" r="2.4" fill="#2b2118" /><circle cx="85" cy="59" r="2.4" fill="#2b2118" />
+      <path d="M66 90 Q75 86 84 90" stroke="#3a2d55" strokeWidth="2.5" fill="none" strokeLinecap="round" />
+      <circle cx="75" cy="86" r="4" fill="none" stroke="#f2c230" strokeWidth="2.5" />
+    </svg>
+  );
+}
+
+export function LotusArt({ size = 40, color = "#f48fb1" }: { size?: number; color?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 48 48" aria-label="lotus">
+      <ellipse cx="24" cy="40" rx="18" ry="5" fill="#5fae6b" />
+      <path d="M24 8 Q32 20 24 36 Q16 20 24 8 Z" fill={color} stroke="rgba(0,0,0,.15)" strokeWidth="1" />
+      <path d="M24 36 Q8 30 6 16 Q20 18 24 36 Z" fill={color} opacity=".85" stroke="rgba(0,0,0,.15)" strokeWidth="1" />
+      <path d="M24 36 Q40 30 42 16 Q28 18 24 36 Z" fill={color} opacity=".85" stroke="rgba(0,0,0,.15)" strokeWidth="1" />
+      <path d="M21 14 Q24 11 26 16" stroke="white" strokeWidth="1.5" opacity=".6" fill="none" />
+    </svg>
+  );
+}

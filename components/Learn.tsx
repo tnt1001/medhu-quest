@@ -2,7 +2,9 @@
 import { useEffect, useState } from "react";
 import { ItemArt, ShapeArt } from "@/components/Art";
 import { SceneView } from "@/components/Scene";
-import { HanumanArt } from "@/components/Cast";
+import { LionArt } from "@/components/Cast";
+import { Chowki } from "@/components/games/DurgaGames";
+import { Hopper } from "@/components/games/BattleGames";
 import type { Demo, Item } from "@/content/quests";
 import { ENGLISH, HINDI, HINDI_DEV } from "@/content/skills";
 import { sfx } from "@/lib/audio";
@@ -252,7 +254,7 @@ export function HopDemo({ from, by, k }: { from: number; by: number; k: number }
         {nums.map((n) => (
           <div key={n} style={{ position: "relative", flex: 1, aspectRatio: "1 / .8", borderRadius: "46% 54% 40% 60%", background: n === at ? "#2e9d5b" : "#c3ccd6", color: n === at ? "white" : "#2b2118", fontWeight: 900, display: "flex", alignItems: "center", justifyContent: "center", boxShadow: "0 4px 0 #6b7682" }}>
             {n}
-            {n === at && <span style={{ position: "absolute", bottom: "75%", left: "50%", transform: "translateX(-50%)" }}><HanumanArt size={44} /></span>}
+            {n === at && <span style={{ position: "absolute", bottom: "75%", left: "50%", transform: "translateX(-50%)" }}><Hopper size={44} /></span>}
           </div>
         ))}
       </div>
@@ -298,6 +300,25 @@ export function ArmyDemo({ item, op, a, b, k }: { item: Item; op: "add" | "take"
   );
 }
 
+export function LineDemo({ n, max, k }: { n: number; max: 10 | 20; k: number }) {
+  const t = useTicker(n, max === 20 ? 220 : 420, k);
+  return (
+    <div>
+      <div style={{ position: "relative", height: 110, margin: "0 16px" }}>
+        <div style={{ position: "absolute", top: 6, left: `${(t / max) * 100}%`, transform: "translateX(-50%)", transition: "left .2s" }}><LionArt size={56} /></div>
+        <div style={{ position: "absolute", left: 0, right: 0, top: 64, height: 10, borderRadius: 99, background: "linear-gradient(#ffd27a, #e0a526)", boxShadow: "0 4px 0 #a87410" }} />
+        {Array.from({ length: max + 1 }, (_, i) => (
+          <div key={i} style={{ position: "absolute", top: 56, left: `${(i / max) * 100}%`, transform: "translateX(-50%)", textAlign: "center" }}>
+            <div style={{ width: 3, height: i % 5 === 0 ? 26 : 16, margin: "0 auto", background: i === t ? "#2e9d5b" : "#8a5a00" }} />
+            <div style={{ fontSize: 13, fontWeight: 900, color: i === t ? "#2e9d5b" : "#2b2118" }}>{i % 5 === 0 || i === t ? i : ""}</div>
+          </div>
+        ))}
+      </div>
+      {t >= n ? <BigNum n={n} label={`${n} is ${n < max / 2 ? "nearer the start" : n === max / 2 ? "right in the middle" : "nearer the end"}!`} /> : <div style={{ height: 82 }} />}
+    </div>
+  );
+}
+
 export function DemoView({ demo, k }: { demo: Demo; k: number }) {
   switch (demo.type) {
     case "count": return <CountDemo item={demo.item} n={demo.n} k={k} />;
@@ -312,6 +333,8 @@ export function DemoView({ demo, k }: { demo: Demo; k: number }) {
     case "number": return <NumberDemo n={demo.n} />;
     case "scene": return <SceneView scene={demo.scene} />;
     case "frame10": return <Frame10Demo n={demo.n} k={k} />;
+    case "where": return <div className="row" style={{ justifyContent: "center", gap: 8, flexWrap: "wrap" }}>{demo.w.map((w) => <div key={w} className="center pop"><Chowki where={w} size={96} /><div style={{ fontWeight: 900, fontSize: 18 }}>{w}</div></div>)}</div>;
+    case "line": return <LineDemo n={demo.n} max={demo.max} k={k} />;
     case "hop": return <HopDemo from={demo.from} by={demo.by} k={k} />;
     case "hide": return <HideDemo item={demo.item} total={demo.total} shown={demo.shown} k={k} />;
     case "army": return <ArmyDemo item={demo.item} op={demo.op} a={demo.a} b={demo.b} k={k} />;

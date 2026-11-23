@@ -1,4 +1,4 @@
-export type Item = "modak" | "diya" | "star" | "laddoo" | "vanara" | "stone" | "arrow";
+export type Item = "modak" | "diya" | "star" | "laddoo" | "vanara" | "stone" | "arrow" | "lotus";
 export type ShapeName = "circle" | "triangle" | "square" | "rectangle";
 
 export type Game =
@@ -19,16 +19,25 @@ export type Game =
   | { type: "shield"; item: Item; rounds: [number, number][] }
   | { type: "army"; item: Item; op: "add" | "take"; rounds: [number, number][] }
   | { type: "cards"; rounds: [number, number][] }
-  | { type: "size"; rounds: number[] };
+  | { type: "size"; rounds: number[] }
+  | { type: "judge"; item: Item; rounds: [number, number][] }
+  | { type: "gap"; rounds: [number, number, number][] }
+  | { type: "place"; max: 10 | 20; rounds: number[] }
+  | { type: "corners"; rounds: string[] }
+  | { type: "where"; rounds: Where[] }
+  | { type: "sort"; rounds: string[] }
+  | { type: "need"; item: Item; rounds: [number, number][] };
+
+export type Where = "on" | "under" | "next to" | "behind" | "in front of";
 
 export type Layout = "scatter" | "dice" | "frame5" | "frame10";
 
-export type Bg = "feast" | "temple" | "night" | "kitchen" | "sky" | "sea" | "lanka" | "camp";
+export type Bg = "feast" | "temple" | "night" | "kitchen" | "sky" | "sea" | "lanka" | "camp" | "forest" | "kailash" | "fort";
 export type Mood = "happy" | "confused" | "excited" | "thinking";
 
 export interface Scene {
   bg: Bg;
-  cast?: ("ganesha" | "mooshak" | "ram" | "ravan" | "hanuman")[];
+  cast?: ("ganesha" | "mooshak" | "ram" | "ravan" | "hanuman" | "durga" | "lion" | "mahisha")[];
   kaalu?: boolean;
   mood?: Mood;
   web?: boolean;
@@ -54,7 +63,9 @@ export type Demo =
   | { type: "frame10"; n: number }
   | { type: "hop"; from: number; by: number }
   | { type: "hide"; item: Item; total: number; shown: number }
-  | { type: "army"; item: Item; op: "add" | "take"; a: number; b: number };
+  | { type: "army"; item: Item; op: "add" | "take"; a: number; b: number }
+  | { type: "line"; n: number; max: 10 | 20 }
+  | { type: "where"; w: Where[] };
 
 export interface LearnStep { t: string; demo: Demo }
 
@@ -108,6 +119,9 @@ const F = (o: Partial<Scene> = {}): Scene => ({ bg: "feast", ...o });
 const L = (o: Partial<Scene> = {}): Scene => ({ bg: "lanka", ...o });
 const S = (o: Partial<Scene> = {}): Scene => ({ bg: "sea", ...o });
 const C = (o: Partial<Scene> = {}): Scene => ({ bg: "camp", ...o });
+const K = (o: Partial<Scene> = {}): Scene => ({ bg: "kailash", ...o });
+const Fo = (o: Partial<Scene> = {}): Scene => ({ bg: "forest", ...o });
+const Ft = (o: Partial<Scene> = {}): Scene => ({ bg: "fort", ...o });
 
 export const QUESTS: Quest[] = [
   {
@@ -665,7 +679,292 @@ export const QUESTS: Quest[] = [
     physical: { title: "Helper Test again", steps: ["Run the 12-item Medhu Maths Check today or tomorrow.", "Enter scores in Admin > Checks, label \"Day 28\"."] },
     mistake: { item: "vanara", shown: 8, claim: 9 },
     easyWin: { item: "vanara", n: 5 },
-    teaser: "[excited] Lord Ram wins! Sita comes home, and everyone lights diyas. Happy Diwali!",
+    teaser: "[excited] Lord Ram wins! Sita comes home, and everyone lights diyas. Happy Diwali! Next: Goddess Durga!",
+  },
+
+  // ===================== ARC 3: Goddess Durga vs Mahishasura =====================
+  {
+    day: 25, title: "Gifts from the gods", costars: ["Durga"], skill: "O4", review: ["O3", "C5"],
+    power: { name: "Count On Adding", desc: "Start with the big number, then count on." },
+    story: [
+      { t: "[dramatic] Mahishasura, the buffalo king, chased all the gods out of the sky!", s: Ft({ cast: ["mahisha"] }) },
+      { t: "[amazed] So the gods joined their powers... and WHOOSH! Goddess Durga appeared, shining bright!", s: K({ cast: ["durga"], big: "✨" }) },
+      { t: "[excited] Each god gives her a gift. Lord Shiva gives a trident! Let's count all her gifts!", s: K({ cast: ["durga"], items: { item: "lotus", n: 6, on: "floor" } }) },
+    ],
+    learn: [
+      { t: "[warmly] Six lotuses, and three more. Don't start from one! Say six, then count on: seven, eight, nine!", demo: { type: "army", item: "lotus", op: "add", a: 6, b: 3 } },
+      { t: "[excited] Start at seven, hop two more: eight, nine. Seven and two make nine!", demo: { type: "hop", from: 7, by: 2 } },
+    ],
+    talk: "Put 6 spoons in a cup (hidden). Add 3 more one by one: he should say \"7, 8, 9\".",
+    gameName: "Gift Count",
+    game: { type: "mixed", parts: [
+      { type: "army", item: "lotus", op: "add", rounds: [[5, 2], [6, 2]] },
+      { type: "hop", mode: "tap", rounds: [[6, 3], [8, 2]] },
+      { type: "army", item: "lotus", op: "add", rounds: [[7, 3], [6, 4]] },
+    ] },
+    physical: { title: "Hidden start", steps: ["Hide 6 coins under a cup. Say \"6 inside!\"", "Add 3 coins one at a time.", "He counts on: 7, 8, 9. Lift to check!"] },
+    mistake: { item: "lotus", shown: 9, claim: 8 },
+    easyWin: { item: "lotus", n: 4 },
+    teaser: "[mischievously] Next: a lion comes to help!",
+  },
+  {
+    day: 26, title: "The lion runs", costars: ["Durga"], skill: "R5", review: ["O4", "R4"],
+    power: { name: "Number Line Power", desc: "You know where numbers live on a line." },
+    story: [
+      { t: "[excited] The mountain king gives Goddess Durga a mighty lion! ROAR!", s: K({ cast: ["durga", "lion"] }) },
+      { t: "[curious] The lion runs on a golden road with numbers. Small numbers here, big numbers far away!", s: Fo({ cast: ["lion"], big: "0 → 20" }) },
+      { t: "[cheerfully] Tell the lion where to stop. Ready, set, ROAR!", s: Fo({ cast: ["lion"], mood: "excited" }) },
+    ],
+    learn: [
+      { t: "[warmly] Zero is at the start. Ten is right in the middle. Twenty is at the end.", demo: { type: "line", n: 10, max: 20 } },
+      { t: "[excited] Twelve is just a little past the middle. Run, lion, run!", demo: { type: "line", n: 12, max: 20 } },
+    ],
+    talk: "Draw a line on paper with 0 and 10 at the ends. Ask him to mark 5, then 9.",
+    gameName: "Lion Run",
+    game: { type: "mixed", parts: [
+      { type: "place", max: 10, rounds: [5, 2, 8] },
+      { type: "gap", rounds: [[3, 1, 2], [8, 1, 3]] },
+      { type: "place", max: 20, rounds: [10, 15, 18] },
+    ] },
+    physical: { title: "Floor number line", steps: ["Put 11 cushions or papers in a line: 0 to 10.", "Say a number. He jumps to it!", "Ask: \"Is 7 nearer 5 or 10?\""] },
+    easyWin: { item: "lotus", n: 3 },
+    teaser: "[mischievously] Next: Mahisha hides the lotuses!",
+  },
+  {
+    day: 27, title: "Lost lotuses", costars: ["Durga"], skill: "O5", review: ["R5", "P2"],
+    power: { name: "Missing Part Power", desc: "You find how many more are needed." },
+    story: [
+      { t: "[gasps] Goddess Durga needs seven lotuses for her garland. But some are missing!", s: Fo({ cast: ["durga"], items: { item: "lotus", n: 4, on: "floor" } }) },
+      { t: "[mischievously] Mahishasura stole them! \"Ha ha! Count THAT!\"", s: Ft({ cast: ["mahisha"] }) },
+      { t: "[curious] We have four. We need seven. How many more? Let's find out!", s: Fo({ cast: ["durga", "lion"], big: "4 + ? = 7" }) },
+    ],
+    learn: [
+      { t: "[warmly] Four are here. Count on to seven: five, six, seven. That's three more!", demo: { type: "hide", item: "lotus", total: 7, shown: 4 } },
+      { t: "[excited] Six are here. We need eight. Count on: seven, eight. Two more!", demo: { type: "hop", from: 6, by: 2 } },
+    ],
+    talk: "\"We need 6 plates. 4 are on the table. How many more?\" Let him fetch them.",
+    gameName: "Lotus Garland",
+    game: { type: "mixed", parts: [
+      { type: "need", item: "lotus", rounds: [[5, 3], [6, 4]] },
+      { type: "shield", item: "lotus", rounds: [[6, 4], [7, 5]] },
+      { type: "need", item: "lotus", rounds: [[7, 4], [8, 5], [9, 6]] },
+    ] },
+    physical: { title: "Set the table", steps: ["Say: \"We need 6 spoons.\"", "Put 4 out. \"How many more?\"", "He fetches them and counts to check."] },
+    mistake: { item: "lotus", shown: 7, claim: 6 },
+    easyWin: { item: "lotus", n: 3 },
+    teaser: "[mischievously] Next: Mahisha changes SHAPE!",
+  },
+  {
+    day: 28, title: "Shape tricks", costars: ["Durga"], skill: "G2", review: ["O5", "G1"],
+    power: { name: "Corner Counter", desc: "You count sides and corners." },
+    story: [
+      { t: "[dramatic] Mahishasura has a trick. He can change his SHAPE!", s: Ft({ cast: ["mahisha"], big: "▲ ■ ⬟" }) },
+      { t: "[curious] Goddess Durga says, \"Count the corners, and his trick won't fool us!\"", s: Fo({ cast: ["durga"] }) },
+      { t: "[excited] Tap every pointy corner and count them. Let's go!", s: Fo({ cast: ["durga", "lion"], big: "1 2 3" }) },
+    ],
+    learn: [
+      { t: "[warmly] A triangle has three corners and three straight sides. Count: one, two, three.", demo: { type: "shape", shape: "triangle" } },
+      { t: "[excited] A square has four corners. All four sides are the same length!", demo: { type: "shape", shape: "square" } },
+    ],
+    talk: "Trace a book's edge with your finger. Count the corners together (4!).",
+    gameName: "Corner Count",
+    game: { type: "mixed", parts: [
+      { type: "corners", rounds: ["triangle", "square"] },
+      { type: "shapes", rounds: ["triangle", "rectangle", "square"] },
+      { type: "corners", rounds: ["rectangle", "pentagon", "hexagon"] },
+    ] },
+    physical: { title: "Corner hunt", steps: ["Find a window, a plate, a book, a slice of bread.", "Count the corners of each.", "Which one has NO corners?"] },
+    easyWin: { item: "lotus", n: 3 },
+    teaser: "[mischievously] Next: the magic drum patterns!",
+  },
+  {
+    day: 29, title: "Drum patterns", costars: ["Durga"], skill: "M2", review: ["G2", "M1"],
+    power: { name: "Pattern Master", desc: "You spot tricky patterns like red, red, blue." },
+    story: [
+      { t: "[excited] Lord Shiva plays his little drum. Dum, dum, DUM! Dum, dum, DUM!", s: K({ cast: ["durga"], big: "♪ ♪ ♫" }) },
+      { t: "[curious] The drum beat makes a pattern. Two small, one big. Again and again!", s: K({ cast: ["durga", "lion"] }) },
+      { t: "[cheerfully] Find the pattern, and the lion dances! What comes next?", s: Fo({ cast: ["lion"], mood: "excited" }) },
+    ],
+    learn: [
+      { t: "[warmly] Red, red, blue. Red, red, blue. Say it like a song! What comes next? Red!", demo: { type: "pattern", seq: ["red", "red", "blue", "red", "red", "blue"] } },
+      { t: "[excited] Red, blue, yellow. Red, blue, yellow. Three colours take turns!", demo: { type: "pattern", seq: ["red", "blue", "yellow", "red", "blue", "yellow"] } },
+    ],
+    talk: "Clap a pattern: clap, clap, tap knees. Can he copy it, then make his own?",
+    gameName: "Drum Patterns",
+    game: { type: "mixed", parts: [
+      { type: "pattern", rounds: [["red", "red", "blue", "red", "red"], ["green", "yellow", "yellow", "green", "yellow"]] },
+      { type: "gap", rounds: [[2, 1, 2], [10, 1, 1]] },
+      { type: "pattern", rounds: [["red", "blue", "yellow", "red", "blue"], ["blue", "blue", "red", "blue", "blue", "red", "blue"]] },
+    ] },
+    physical: { title: "Body pattern", steps: ["Do: jump, jump, clap. Jump, jump, clap.", "He continues the pattern.", "He invents one for you!"] },
+    easyWin: { item: "lotus", n: 4 },
+    teaser: "[mischievously] Next: hide and seek with the lion!",
+  },
+  {
+    day: 30, title: "Hide and seek", costars: ["Durga"], skill: "G3", review: ["M2", "R5"],
+    power: { name: "Where Power", desc: "You know on, under, next to, behind, in front." },
+    story: [
+      { t: "[whispers] Mahishasura's guards are coming! The lion must hide.", s: Fo({ cast: ["lion"] }) },
+      { t: "[curious] He hides ON the table, UNDER the table, BEHIND the table...", s: Fo({ cast: ["lion"], big: "?" }) },
+      { t: "[excited] Goddess Durga calls out where. Can you find him?", s: Fo({ cast: ["durga", "lion"] }) },
+    ],
+    learn: [
+      { t: "[warmly] On means on top. Under means below. Next to means right beside.", demo: { type: "where", w: ["on", "under", "next to"] } },
+      { t: "[excited] Behind means at the back, a bit hidden. In front means at the front!", demo: { type: "where", w: ["behind", "in front of"] } },
+    ],
+    talk: "Hide a toy and give clues: \"It's UNDER something BEHIND the sofa.\"",
+    gameName: "Find the Lion",
+    game: { type: "mixed", parts: [
+      { type: "where", rounds: ["on", "under", "next to"] },
+      { type: "judge", item: "lotus", rounds: [[5, 5], [6, 7]] },
+      { type: "where", rounds: ["behind", "in front of", "under"] },
+    ] },
+    physical: { title: "Toy hide and seek", steps: ["Hide a toy.", "Give one position clue: \"It is under the bed.\"", "Swap: he hides, he gives the clue!"] },
+    easyWin: { item: "lotus", n: 3 },
+    teaser: "[mischievously] Next: sort the gifts!",
+  },
+  {
+    day: 31, title: "Sort the gifts", costars: ["Durga"], skill: "M4", review: ["G3", "O5"],
+    power: { name: "Sorting Power", desc: "You sort by one rule, then another." },
+    story: [
+      { t: "[gasps] Oh no! Mahishasura mixed up all the gifts: lotuses and diyas, in every colour!", s: Ft({ cast: ["mahisha"], items: { item: "lotus", n: 5, on: "floor" } }) },
+      { t: "[curious] Goddess Durga says, \"Let's sort them! First, all the lotuses.\"", s: Fo({ cast: ["durga"] }) },
+      { t: "[excited] Then sort them a NEW way: by colour! Ready?", s: Fo({ cast: ["durga", "lion"], big: "🔵 🟡 🌸" }) },
+    ],
+    learn: [
+      { t: "[warmly] Look for just one thing. All the lotuses go together, whatever their colour.", demo: { type: "scene", scene: { bg: "forest", cast: ["durga"], items: { item: "lotus", n: 4, on: "plate" } } } },
+      { t: "[excited] Now a new rule: all the BLUE ones, lotus or diya!", demo: { type: "scene", scene: { bg: "forest", cast: ["durga"], items: { item: "diya", n: 3, on: "plate" } } } },
+    ],
+    talk: "Sort the laundry: first by person, then by colour.",
+    gameName: "Gift Sort",
+    game: { type: "mixed", parts: [
+      { type: "sort", rounds: ["lotus", "diya"] },
+      { type: "compare", item: "lotus", rounds: [[5, 7], [8, 6]] },
+      { type: "sort", rounds: ["blue", "pink", "yellow"] },
+    ] },
+    physical: { title: "Sort two ways", steps: ["Mix 10 toys (cars, animals, blocks).", "Sort by kind.", "Mix again, sort by colour."] },
+    easyWin: { item: "lotus", n: 4 },
+    teaser: "[mischievously] Next: the lion's double roar!",
+  },
+  {
+    day: 32, title: "Double roar", costars: ["Durga"], skill: "O3", review: ["M4", "O4"],
+    power: { name: "Doubles Power", desc: "You know 2+2, 3+3, 4+4, 5+5." },
+    story: [
+      { t: "[excited] The lion has a secret: the DOUBLE roar! ROAR-ROAR!", s: Fo({ cast: ["lion"], big: "×2" }) },
+      { t: "[curious] When he roars twice, everything doubles. Three lotuses become three AND three!", s: Fo({ cast: ["lion"], items: { item: "lotus", n: 6, on: "floor" } }) },
+      { t: "[cheerfully] Your hands are doubles too: five and five make ten! Let's double!", s: K({ cast: ["durga", "lion"], big: "5 + 5" }) },
+    ],
+    learn: [
+      { t: "[warmly] Three, and three more. Count on from three: four, five, six. Double three is six!", demo: { type: "army", item: "lotus", op: "add", a: 3, b: 3 } },
+      { t: "[excited] Five fingers and five fingers make ten. Double five is ten!", demo: { type: "frame10", n: 10 } },
+    ],
+    talk: "Show doubles with both hands: 2 and 2, 3 and 3, 4 and 4. Say the answers together.",
+    gameName: "Double Roar",
+    game: { type: "mixed", parts: [
+      { type: "army", item: "lotus", op: "add", rounds: [[2, 2], [3, 3]] },
+      { type: "judge", item: "lotus", rounds: [[6, 6], [8, 7]] },
+      { type: "army", item: "lotus", op: "add", rounds: [[4, 4], [5, 5]] },
+    ] },
+    physical: { title: "Double hands", steps: ["You show 3 fingers. He shows the same.", "\"How many fingers altogether?\"", "Try 1, 2, 4, 5."] },
+    mistake: { item: "lotus", shown: 8, claim: 7 },
+    easyWin: { item: "lotus", n: 4 },
+    teaser: "[mischievously] Next: Mahisha's BIG army!",
+  },
+  {
+    day: 33, title: "The big army", costars: ["Durga"], skill: "C1", review: ["O3", "R5"],
+    power: { name: "Big Count Power", desc: "You count big groups up to 20 without missing any." },
+    story: [
+      { t: "[dramatic] Mahishasura grabs a HUGE pile of lotuses. More than ten! \"Nobody can count them!\"", s: Ft({ cast: ["mahisha"], big: "10+" }) },
+      { t: "[determined] Goddess Durga says, \"Count carefully. Touch each one once!\"", s: Fo({ cast: ["durga"] }) },
+      { t: "[excited] Make a group of ten first. Then count the rest. Ten, eleven, twelve!", s: Fo({ cast: ["durga", "lion"], items: { item: "lotus", n: 12, on: "floor" } }) },
+    ],
+    learn: [
+      { t: "[warmly] Touch each one and count. When you reach ten, keep going: eleven, twelve, thirteen!", demo: { type: "count", item: "lotus", n: 13 } },
+      { t: "[excited] Thirteen is ten and three more!", demo: { type: "line", n: 13, max: 20 } },
+    ],
+    talk: "Count 15 grapes together. Move each one aside as you count it.",
+    gameName: "Big Count",
+    game: { type: "mixed", parts: [
+      { type: "count", item: "lotus", rounds: [9, 11] },
+      { type: "gap", rounds: [[9, 1, 2], [12, 1, 3]] },
+      { type: "count", item: "lotus", rounds: [12, 14] },
+    ] },
+    physical: { title: "Count the big pile", steps: ["Make a pile of 12-18 small things.", "He moves each one as he counts.", "Make a row of 10, then count on."] },
+    mistake: { item: "lotus", shown: 12, claim: 11 },
+    easyWin: { item: "lotus", n: 5 },
+    teaser: "[mischievously] Next: the clever start trick!",
+  },
+  {
+    day: 34, title: "The clever start", costars: ["Durga"], skill: "O4", review: ["C1", "O5"],
+    power: { name: "Big First Trick", desc: "Start counting from the BIGGER number." },
+    story: [
+      { t: "[curious] Two lotuses and seven lotuses. Mahishasura counts from one... so slow!", s: Ft({ cast: ["mahisha"], big: "2 + 7" }) },
+      { t: "[whispers] Goddess Durga knows a clever trick. Start with the BIG number!", s: Fo({ cast: ["durga"] }) },
+      { t: "[excited] Seven... then eight, nine! Super fast! Let's beat Mahisha!", s: Fo({ cast: ["durga", "lion"], big: "7 → 8, 9" }) },
+    ],
+    learn: [
+      { t: "[warmly] Two and seven. Start at seven, the bigger one. Count on two: eight, nine!", demo: { type: "hop", from: 7, by: 2 } },
+      { t: "[excited] Three and eight? Start at eight: nine, ten, eleven!", demo: { type: "hop", from: 8, by: 3 } },
+    ],
+    talk: "Ask \"2 and 8?\" Does he start at 8? Praise the trick, not just the answer.",
+    gameName: "Clever Start",
+    game: { type: "mixed", parts: [
+      { type: "army", item: "lotus", op: "add", rounds: [[6, 2], [7, 3]] },
+      { type: "hop", mode: "tap", rounds: [[8, 3], [9, 2]] },
+      { type: "army", item: "lotus", op: "add", rounds: [[8, 2], [7, 3]] },
+      { type: "cards", rounds: [[13, 17], [19, 16]] },
+    ] },
+    physical: { title: "Dice add", steps: ["Roll 2 dice.", "He starts from the bigger one and counts on the other.", "Play 5 rolls."] },
+    mistake: { item: "lotus", shown: 10, claim: 9 },
+    easyWin: { item: "lotus", n: 5 },
+    teaser: "[mischievously] Next: make ten!",
+  },
+  {
+    day: 35, title: "Ten lamps", costars: ["Durga"], skill: "O5", review: ["O4", "P4"],
+    power: { name: "Make Ten Master", desc: "You know what's missing to make 10." },
+    story: [
+      { t: "[curious] It's the ninth night. Goddess Durga needs TEN lotuses for her prayer.", s: K({ cast: ["durga"], big: "10" }) },
+      { t: "[gasps] Mahishasura blew some away! Empty spots everywhere!", s: Ft({ cast: ["mahisha"], items: { item: "lotus", n: 6, on: "floor" } }) },
+      { t: "[determined] Fill the empty spots and make ten. Tomorrow is the big battle!", s: Fo({ cast: ["durga", "lion"], big: "? + ? = 10" }) },
+    ],
+    learn: [
+      { t: "[warmly] Seven lotuses and three empty spots. Seven and three make ten!", demo: { type: "frame10", n: 7 } },
+      { t: "[excited] Six are here. Count on to ten: seven, eight, nine, ten. Four more!", demo: { type: "hide", item: "lotus", total: 10, shown: 6 } },
+    ],
+    talk: "Use 10 fingers: fold some. \"How many more to make 10?\"",
+    gameName: "Make Ten",
+    game: { type: "mixed", parts: [
+      { type: "need", item: "lotus", rounds: [[10, 8], [10, 7]] },
+      { type: "pick", item: "lotus", layout: "frame10", rounds: [8, 9] },
+      { type: "need", item: "lotus", rounds: [[10, 6], [10, 5], [10, 4]] },
+    ] },
+    physical: { title: "Ten bowling", steps: ["Set up 10 bottles.", "Roll a ball. Count how many fell.", "\"How many still standing?\""] },
+    mistake: { item: "lotus", shown: 10, claim: 9 },
+    easyWin: { item: "lotus", n: 5 },
+    teaser: "[excited] Next: the TENTH DAY! The final battle!",
+  },
+  {
+    day: 36, title: "The tenth day", costars: ["Durga"], skill: "O4", review: ["O5", "R5", "G2", "M2"],
+    power: { name: "Durga's Lion", desc: "You finished Durga vs Mahishasura!" },
+    story: [
+      { t: "[dramatic] The tenth day! Goddess Durga rides her lion to face Mahishasura!", s: Ft({ cast: ["durga", "lion", "mahisha"] }) },
+      { t: "[excited] He changes shape again and again. But Durga is too smart for his tricks!", s: Ft({ cast: ["durga", "mahisha"], big: "★" }) },
+      { t: "[determined] Use ALL your powers, Medhu! Help Goddess Durga win!", s: K({ cast: ["durga", "lion"], big: "★★★" }) },
+    ],
+    learn: [],
+    gameName: "Final Battle",
+    game: { type: "mixed", parts: [
+      { type: "place", max: 20, rounds: [14] },
+      { type: "need", item: "lotus", rounds: [[9, 5]] },
+      { type: "corners", rounds: ["pentagon"] },
+      { type: "army", item: "lotus", op: "add", rounds: [[8, 3]] },
+      { type: "pattern", rounds: [["red", "red", "blue", "red", "red"]] },
+      { type: "where", rounds: ["behind"] },
+    ] },
+    physical: { title: "Helper Test again", steps: ["Run the 12-item Medhu Maths Check today or tomorrow.", "Enter scores in Admin > Checks, label \"Day 42\"."] },
+    mistake: { item: "lotus", shown: 11, claim: 12 },
+    easyWin: { item: "lotus", n: 5 },
+    teaser: "[excited] Goddess Durga wins! Everyone celebrates Dussehra! Next: Lord Krishna and the river snake!",
   },
 
 ];

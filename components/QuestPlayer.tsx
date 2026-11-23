@@ -2,12 +2,15 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ItemArt } from "@/components/Art";
-import { CardPortrait, MooshakArt, RamArt } from "@/components/Cast";
+import { CardPortrait, LionArt, MooshakArt, RamArt } from "@/components/Cast";
 import { Avatar } from "@/components/Avatars";
 import { SceneView } from "@/components/Scene";
 import { DemoView } from "@/components/Learn";
-import { EasyWin, GamePlayer, MistakeRound, sliceGame } from "@/components/games/Games";
+import { EasyWin, GamePlayer, HearAgain, MistakeRound, sliceGame } from "@/components/games/Games";
 import { warmupFor } from "@/lib/warmup";
+import { isLevelled } from "@/lib/levels";
+import { PASS, accuracy } from "@/lib/pass";
+import LevelRunner from "@/components/LevelRunner";
 import { setProgressItem, type Result } from "@/components/games/common";
 import MuteToggle from "@/components/MuteToggle";
 import MusicToggle from "@/components/MusicToggle";
@@ -25,7 +28,7 @@ const STAGES: { key: string; label: string; steps: Step[] }[] = [
   { key: "story", label: "Story", steps: ["intro", "story"] },
   { key: "learn", label: "Learn", steps: ["learn"] },
   { key: "try", label: "Try", steps: ["guided"] },
-  { key: "play", label: "Play", steps: ["game", "physical", "mistake", "easy"] },
+  { key: "play", label: "Play", steps: ["game", "mistake", "easy"] },
   { key: "win", label: "Win", steps: ["reward"] },
 ];
 
@@ -72,16 +75,21 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
   const skill = SKILLS.find((s) => s.id === quest.skill);
   // Games unlock in order. Papa can open any game with ?papa=1.
   const [lockedBy, setLockedBy] = useState<number | null>(null);
+  const [retryNeed, setRetryNeed] = useState(false);
   useEffect(() => {
     if (quest.day === 1 || new URLSearchParams(window.location.search).get("papa") === "1") return;
-    fetch("/api/state").then((r) => r.json()).then((d: { completed: number[] }) => {
+    fetch("/api/state").then((r) => r.json()).then((d: { completed: number[]; attempted?: number[] }) => {
       const done = new Set(d.completed ?? []);
-      if (!done.has(quest.day) && !done.has(quest.day - 1)) setLockedBy(QUESTS.find((q) => !done.has(q.day))?.day ?? 1);
+      if (!done.has(quest.day) && !done.has(quest.day - 1)) {
+        const need = QUESTS.find((q) => !done.has(q.day))?.day ?? 1;
+        setLockedBy(need);
+        setRetryNeed((d.attempted ?? []).includes(need));
+      }
     }).catch(() => {});
   }, [quest.day]);
   const hasLearn = quest.learn.length > 0;
 
-  setProgressItem(quest.day >= 13 ? "arrow" : "modak");
+  setProgressItem(quest.day >= 25 ? "lotus" : quest.day >= 13 ? "arrow" : "modak");
   const warm = warmupFor(quest.review, quest.day);
   const guidedGame = hasLearn ? sliceGame(quest.game, 0, 1) : null;
   const mainGame = (guidedGame && quest.game.type !== "mixed" ? sliceGame(quest.game, 1) : quest.game) ?? quest.game;
@@ -125,7 +133,6 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
   }, [step, panel, lstep, auto, tick, quest, hasLearn]);
 
   useEffect(() => {
-    if (step === "physical") say(P.phoneDown);
     if (step === "reward") { sfx.win(); setTimeout(() => say(P.newPower(quest.power.name)), 700); }
   }, [step, quest.power.name]);
   // Ask for every line of this chapter as soon as it opens, so the voices are ready
@@ -153,7 +160,7 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
 
   const afterGame = (r: Result) => {
     setResult(r);
-    setStep(quest.physical ? "physical" : quest.mistake ? "mistake" : "easy");
+    setStep(quest.mistake ? "mistake" : "easy");
   };
 
   const finish = async () => {
@@ -162,7 +169,7 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
       const res = await fetch("/api/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ day: quest.day, mooshakFixed, triedAgain: result?.triedAgain ?? false, summary: { ...result, skill: quest.skill, game: quest.gameName } }),
+        body: JSON.stringify({ day: quest.day, mooshakFixed, triedAgain: result?.triedAgain ?? false, summary: { ...result, scored: true, skill: quest.skill, game: quest.gameName } }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "save failed");
@@ -179,7 +186,7 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
       <main className="wrap center" style={{ paddingTop: 60 }}>
         <MooshakArt size={110} mood="thinking" />
         <p className="big">This game is locked!</p>
-        <p style={{ fontSize: 18, fontWeight: 700 }}>Games open one by one. Your next game is <b>Game {lockedBy}: {need?.title}</b>.</p>
+        <p style={{ fontSize: 18, fontWeight: 700 }}>{retryNeed ? <>Play <b>Game {lockedBy}: {need?.title}</b> again and get 7 out of 10 right to open this one!</> : <>Games open one by one. Your next game is <b>Game {lockedBy}: {need?.title}</b>.</>}</p>
         <div className="row" style={{ justifyContent: "center", gap: 10, marginTop: 16 }}>
           <Link href="/" className="btn ghost" style={{ textDecoration: "none" }}>Map</Link>
           <Link href={`/quest/${lockedBy}`} className="btn" style={{ textDecoration: "none" }}>Go to Game {lockedBy}</Link>
@@ -313,27 +320,7 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
       {step === "game" && (
         <div>
           <p className="center" style={{ margin: "4px 0" }}><span className="pill">{quest.gameName}</span></p>
-          <GamePlayer game={mainGame} onDone={afterGame} />
-        </div>
-      )}
-
-      {step === "physical" && quest.physical && (
-        <div className="fade-in">
-          <div className="card" style={{ background: "#fff7e6", borderColor: "#f6d38b" }}>
-            <div className="row" style={{ gap: 10 }}>
-              <svg width="48" height="48" viewBox="0 0 48 48" aria-hidden="true"><rect x="12" y="4" width="24" height="40" rx="5" fill="#2b2118" /><rect x="15" y="9" width="18" height="28" rx="2" fill="#9fd4ff" /><path d="M6 6 L42 42" stroke="#d64545" strokeWidth="5" strokeLinecap="round" /></svg>
-              <div>
-                <p className="title" style={{ fontSize: 20 }}>Phone down!</p>
-                <p style={{ margin: 0, fontWeight: 800, color: "#c96a10" }}>{quest.physical.title}</p>
-              </div>
-            </div>
-            <ol style={{ fontSize: 18, lineHeight: 1.55, paddingLeft: 22, marginBottom: 0 }}>
-              {quest.physical.steps.map((s) => <li key={s}>{s}</li>)}
-            </ol>
-          </div>
-          <div className="center" style={{ marginTop: 16 }}>
-            <button className="btn" onClick={() => setStep(quest.mistake ? "mistake" : "easy")}>Done!</button>
-          </div>
+          {isLevelled(quest) ? <LevelRunner quest={quest} onDone={afterGame} /> : <GamePlayer game={mainGame} onDone={afterGame} />}
         </div>
       )}
 
@@ -341,12 +328,13 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
         <div>
           <p className="center" style={{ margin: "4px 0" }}><span className="pill">Mooshak&apos;s Mistake</span></p>
           <MistakeRound {...quest.mistake} onDone={(fixed) => { setMooshakFixed(fixed); setStep("easy"); }} />
+          <HearAgain />
         </div>
       )}
 
-      {step === "easy" && <EasyWin item={quest.easyWin.item} n={quest.easyWin.n} onDone={finish} />}
+      {step === "easy" && <><EasyWin item={quest.easyWin.item} n={quest.easyWin.n} onDone={finish} /><HearAgain /></>}
 
-      {step === "reward" && <RewardScreen quest={quest} reward={reward} />}
+      {step === "reward" && <RewardScreen quest={quest} reward={reward} score={accuracy(result ? { ...result, scored: true } : null)} />}
     </main>
   );
 }
@@ -362,17 +350,24 @@ function Confetti() {
   );
 }
 
-function RewardScreen({ quest, reward }: { quest: Quest; reward: { stars: number; total: number; error?: string } | null }) {
+function RewardScreen({ quest, reward, score }: { quest: Quest; reward: { stars: number; total: number; error?: string } | null; score: number | null }) {
+  const passed = score === null || score >= PASS;
   if (!reward) return <p className="big center">Counting your stars...</p>;
   const before = reward.total >= 0 ? reward.total - reward.stars : -1;
   const newCard = before >= 0 && Math.floor(reward.total / STARS_PER_CARD) > Math.floor(before / STARS_PER_CARD) ? CARDS[Math.min(Math.floor(reward.total / STARS_PER_CARD) - 1, CARDS.length - 1)] : null;
-  const arc = ARCS.find((a) => a.days[1] === quest.day);
+  const arc = passed ? ARCS.find((a) => a.days[1] === quest.day) : undefined;
   const next = QUESTS.find((q) => q.day === quest.day + 1);
   return (
     <div className="center fade-in" style={{ position: "relative" }}>
       <Confetti />
       <MooshakArt size={96} mood="excited" />
-      <p className="big" style={{ margin: "4px 0" }}>You did it!</p>
+      <p className="big" style={{ margin: "4px 0" }}>{passed ? "You did it!" : "Great try!"}</p>
+      {score !== null && (
+        <div className={`scorecard pop ${passed ? "ok" : "again"}`}>
+          <div className="pct">{Math.round(score * 100)}%</div>
+          <div>{passed ? (quest.day < QUESTS[QUESTS.length - 1].day ? `Next game unlocked!` : "All done!") : <>Get <b>70%</b> to open the next game.<br />Play this one again tomorrow!</>}</div>
+        </div>
+      )}
       <div className="power-chip pop" style={{ margin: "10px auto" }}>
         <span className="power-ico">⚡</span>
         <div style={{ textAlign: "left" }}>
@@ -396,7 +391,7 @@ function RewardScreen({ quest, reward }: { quest: Quest; reward: { stars: number
       )}
       {arc && (
         <div className="card pop" style={{ margin: "16px auto", maxWidth: 320, borderColor: "#f2c230", background: "#fffbea" }}>
-          {arc.id === 1 ? <ItemArt item="modak" size={60} color="#f2c230" /> : <RamArt size={80} />}
+          {arc.id === 1 ? <ItemArt item="modak" size={60} color="#f2c230" /> : arc.id === 2 ? <RamArt size={80} /> : <LionArt size={100} />}
           <p className="title">Trophy: {arc.trophy}!</p>
           <p className="muted" style={{ margin: 0 }}>You finished {arc.title}.</p>
         </div>

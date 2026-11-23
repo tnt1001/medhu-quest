@@ -131,6 +131,16 @@ export async function narrate(text: string, voice: Voice = "narrator") {
 
 export const ttsUrl = (text: string, voice: Voice = "narrator") => `/api/audio/${aiTag}/${voice}/${phraseId(text, voice)}.mp3`;
 
+// The current question, so the kid can tap "Hear again" any time.
+let lastAsk: { text: string; voice: Voice } | null = null;
+export function ask(text: string, voice: Voice = "narrator"): Promise<void> {
+  lastAsk = { text, voice };
+  if (typeof window !== "undefined") window.dispatchEvent(new Event("medhu:ask"));
+  return say(text, voice);
+}
+export function askAgain() { if (lastAsk) say(lastAsk.text, lastAsk.voice); }
+export const hasAsk = () => !!lastAsk;
+
 // Speak a line with the ElevenLabs voice (cached on the server); falls back to the phone's voice.
 export function say(text: string, voice: Voice = "narrator"): Promise<void> {
   if (isMuted()) return Promise.resolve();

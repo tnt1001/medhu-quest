@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { ItemArt } from "@/components/Art";
-import { GaneshaArt, HanumanArt, KaaluArt, RamArt } from "@/components/Cast";
+import { DurgaArt, GaneshaArt, HanumanArt, KaaluArt, LionArt, RamArt } from "@/components/Cast";
 import { Avatar } from "@/components/Avatars";
 import { SceneView } from "@/components/Scene";
 import LockModal from "@/components/LockModal";
@@ -27,14 +27,17 @@ const Lock = () => (
 );
 
 export default function Home() {
-  const [state, setState] = useState<{ stars: number; completed: number[] } | null>(null);
+  const [state, setState] = useState<{ stars: number; completed: number[]; attempted?: number[]; best?: Record<number, number> } | null>(null);
   const [locked, setLocked] = useState<Quest | null>(null);
   useEffect(() => {
     fetch("/api/state").then((r) => r.json()).then(setState).catch(() => setState({ stars: 0, completed: [] }));
   }, []);
   const done = new Set(state?.completed ?? []);
+  const tried = new Set(state?.attempted ?? []);
+  const best = state?.best ?? {};
   const next = QUESTS.find((q) => !done.has(q.day)) ?? null;
   const isOpen = (q: Quest) => q.day === 1 || done.has(q.day) || done.has(q.day - 1);
+  const weak = (q: Quest) => tried.has(q.day) && !done.has(q.day);
   const lastDay = QUESTS[QUESTS.length - 1].day;
   const built = ARCS.filter((a) => a.days[0] <= lastDay);
   const arc = built.find((a) => next && next.day >= a.days[0] && next.day <= a.days[1]) ?? built[built.length - 1];
@@ -73,6 +76,11 @@ export default function Home() {
             <div style={{ position: "absolute", right: -6, bottom: -6 }}><GaneshaArt size={112} /></div>
             <div className="kaalu-fly" style={{ position: "absolute", right: 100, top: 6 }}><KaaluArt size={52} /></div>
           </>
+        ) : arc.id === 3 ? (
+          <>
+            <div style={{ position: "absolute", right: 70, bottom: -10 }} className="hop"><LionArt size={96} /></div>
+            <div style={{ position: "absolute", right: -8, bottom: -10 }} className="breathe"><DurgaArt size={100} /></div>
+          </>
         ) : (
           <>
             <div style={{ position: "absolute", right: 58, bottom: -8 }}><HanumanArt size={84} /></div>
@@ -94,7 +102,7 @@ export default function Home() {
           <Thumb q={next} h={150} />
           <div className="tile-body" style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 10 }}>
             <div>
-              <div className="eyebrow">Game {next.day} · Play now</div>
+              <div className="eyebrow">Game {next.day} · {weak(next) ? `Play again to unlock Game ${next.day + 1}` : "Play now"}</div>
               <div style={{ fontWeight: 900, fontSize: 19 }}>{next.title}</div>
               <div style={{ fontSize: 13, fontWeight: 800, color: "#c96a10" }}>⚡ {next.power.name}</div>
               <div className="row" style={{ gap: 0, marginTop: 6 }}>{next.costars.map((c, i) => <div key={c} style={{ marginLeft: i ? -8 : 0 }}><Avatar name={c} size={30} /></div>)}</div>
@@ -130,7 +138,7 @@ export default function Home() {
               <div className="tile-body">
                 <div style={{ fontWeight: 900, fontSize: 14, lineHeight: 1.2, color: open ? "#2b2118" : "#9a8a78" }}>{q.title}</div>
                 <div style={{ fontSize: 11, fontWeight: 800, color: finished ? "#1f7a43" : current ? "#c96a10" : "#b5a591", marginTop: 2 }}>
-                  {finished ? "Done ✓ Play again" : current ? "Play now!" : open ? "Open" : "Locked"}
+                  {finished ? "Done ✓ Play again" : weak(q) ? `Play again! ${best[q.day] ?? 0}% → need 70%` : current ? "Play now!" : open ? "Open" : "Locked"}
                 </div>
               </div>
             </>
@@ -164,6 +172,7 @@ export default function Home() {
           title={locked.title.startsWith("Arc ") ? locked.title : `Game ${locked.day}`}
           need={lockedBy.title}
           needDay={lockedBy.day}
+          retry={weak(lockedBy)}
           onClose={() => setLocked(null)}
         />
       )}

@@ -3,11 +3,13 @@
 // army stories (add / take away), number battle cards, size order, ten-frame.
 import { useEffect, useMemo, useState } from "react";
 import { ItemArt } from "@/components/Art";
-import { HanumanArt } from "@/components/Cast";
+import { HanumanArt, LionArt } from "@/components/Cast";
 import type { Item } from "@/content/quests";
-import { say, sayNumber, sfx } from "@/lib/audio";
+import { ask, say, sayNumber, sfx } from "@/lib/audio";
 import { P } from "@/lib/phrases";
-import { NumberChoices, Progress, emptyResult, merge, shuffle, type Result } from "./common";
+import { NumberChoices, Progress, currentArc, emptyResult, merge, shuffle, type Result } from "./common";
+
+export const Hopper = ({ size }: { size: number }) => (currentArc() === 3 ? <LionArt size={size * 1.15} /> : <HanumanArt size={size} />);
 
 type Done = (r: Result) => void;
 
@@ -25,7 +27,7 @@ function useRounds(total: number, onDone: Done) {
 
 export const NOUN: Record<Item, [string, string]> = {
   modak: ["modak", "modaks"], diya: ["diya", "diyas"], star: ["star", "stars"], laddoo: ["laddoo", "laddoos"],
-  vanara: ["monkey", "monkeys"], stone: ["stone", "stones"], arrow: ["arrow", "arrows"],
+  vanara: ["monkey", "monkeys"], stone: ["stone", "stones"], arrow: ["arrow", "arrows"], lotus: ["lotus", "lotuses"],
 };
 const noun = (item: Item, n: number) => NOUN[item][n === 1 ? 0 : 1];
 
@@ -66,7 +68,7 @@ function Stones({ lo, hi, at, glow, onTap, bad }: { lo: number; hi: number; at: 
             {n}
             {n === at && (
               <span style={{ position: "absolute", left: "50%", bottom: "70%", transform: "translateX(-50%)", transition: "all .4s" }} className="pop">
-                <HanumanArt size={64} />
+                <Hopper size={64} />
               </span>
             )}
           </button>
@@ -89,7 +91,7 @@ function HopGame({ mode, rounds, onDone }: { mode: "guess" | "tap"; rounds: [num
   const [landed, setLanded] = useState(false);
   useEffect(() => {
     setAt(from); setPath([]); setBad(null); setMissed(false); setLanded(false);
-    say(mode === "tap" ? P.hopN(by) : by > 0 ? P.oneMoreQ : P.oneLessQ);
+    ask(mode === "tap" ? P.hopN(by) : by > 0 ? P.oneMoreQ : P.oneLessQ);
   }, [i, from, by, mode]);
   const step = by > 0 ? 1 : -1;
   const tap = (n: number) => {
@@ -99,12 +101,12 @@ function HopGame({ mode, rounds, onDone }: { mode: "guess" | "tap"; rounds: [num
       if (n === land) { setLanded(true); sfx.right(); setTimeout(() => next(!missed, missed), 1800); }
     } else { sfx.wrong(); setBad(n); setMissed(true); setTimeout(() => setBad(null), 600); }
   };
-  const ask = by > 0 ? (by === 1 ? "1 jump MORE" : `${by} jumps more`) : "1 jump BACK";
+  const askText = by > 0 ? (by === 1 ? "1 jump MORE" : `${by} jumps more`) : "1 jump BACK";
   return (
     <div className="fade-in" key={i}>
       <Progress total={rounds.length} at={i} />
       <p className="big center" style={{ marginBottom: 6 }}>
-        On <span style={{ color: "#f28c28" }}>{from}</span>. {mode === "tap" ? <>Hop <span style={{ color: "#f28c28" }}>{by}</span> more!</> : <>{ask}?</>}
+        On <span style={{ color: "#f28c28" }}>{from}</span>. {mode === "tap" ? <>Hop <span style={{ color: "#f28c28" }}>{by}</span> more!</> : <>{askText}?</>}
       </p>
       <Stones lo={lo} hi={hi} at={at} glow={landed ? [land] : path} onTap={mode === "tap" ? tap : undefined} bad={bad} />
       {mode === "tap" && !landed && <p className="center muted" style={{ fontWeight: 700 }}>Tap the next stone. Count as you hop!</p>}
@@ -128,7 +130,7 @@ function ShieldGame({ item, rounds, onDone }: { item: Item; rounds: [number, num
   const [total, shown] = rounds[i];
   const hidden = total - shown;
   const [phase, setPhase] = useState<"all" | "hide" | "show">("all");
-  useEffect(() => { setPhase("all"); say(P.thereAre(total, item)); const t = setTimeout(() => { setPhase("hide"); sfx.whoosh(); say(P.howManyHiding); }, 2600); return () => clearTimeout(t); }, [i, total, item]);
+  useEffect(() => { setPhase("all"); say(P.thereAre(total, item)); const t = setTimeout(() => { setPhase("hide"); sfx.whoosh(); ask(P.howManyHiding); }, 2600); return () => clearTimeout(t); }, [i, total, item]);
   const big = total > 5;
   return (
     <div className="fade-in" key={i}>
@@ -145,7 +147,7 @@ function ShieldGame({ item, rounds, onDone }: { item: Item; rounds: [number, num
           )}
         </div>
       </div>
-      <p className="center muted" style={{ fontWeight: 700 }}>Lord Hanuman&apos;s shield hides some!</p>
+      <p className="center muted" style={{ fontWeight: 700 }}>{currentArc() === 3 ? "Mahishasura's shield" : "Lord Hanuman's shield"} hides some!</p>
       {phase !== "all" && (
         <NumberChoices
           key={i}
@@ -169,7 +171,7 @@ function ArmyGame({ item, op, rounds, onDone }: { item: Item; op: "add" | "take"
   const go = () => {
     setPhase("change");
     sfx.whoosh();
-    say(op === "add" ? P.moreCome : P.someGo);
+    ask(op === "add" ? P.moreCome : P.someGo);
     setTimeout(() => setPhase("ask"), 1600);
   };
   const n = op === "add" ? a + b : a;
@@ -215,7 +217,7 @@ function CardsGame({ rounds, onDone }: { rounds: [number, number][]; onDone: Don
   const win = a > b ? 0 : 1;
   const [picked, setPicked] = useState<number | null>(null);
   const [missed, setMissed] = useState(false);
-  useEffect(() => { setPicked(null); setMissed(false); say(P.biggerWins); }, [i]);
+  useEffect(() => { setPicked(null); setMissed(false); ask(P.biggerWins); }, [i]);
   const lo = Math.min(a, b), hi = Math.max(a, b);
   const Card = ({ n, side, who }: { n: number; side: number; who: string }) => {
     const state = picked === side ? (side === win ? "right" : "wrong") : "";
@@ -240,8 +242,8 @@ function CardsGame({ rounds, onDone }: { rounds: [number, number][]; onDone: Don
       <Progress total={rounds.length} at={i} />
       <p className="big center">Tap the BIGGER number!</p>
       <div className="row" style={{ alignItems: "stretch", gap: 14 }}>
-        <Card n={a} side={0} who="Ram's army" />
-        <Card n={b} side={1} who="Ravan's army" />
+        <Card n={a} side={0} who={currentArc() === 3 ? "Goddess Durga" : "Ram's army"} />
+        <Card n={b} side={1} who={currentArc() === 3 ? "Mahishasura" : "Ravan's army"} />
       </div>
       {picked === win && <p className="big center pop" style={{ color: "#2e9d5b" }}>{hi} is bigger than {lo}!</p>}
       {picked !== null && picked !== win && (
@@ -267,7 +269,7 @@ function SizeGame({ rounds, onDone }: { rounds: number[]; onDone: Done }) {
   const [done, setDone] = useState<number[]>([]);
   const [bad, setBad] = useState<number | null>(null);
   const [missed, setMissed] = useState(false);
-  useEffect(() => { setDone([]); setBad(null); setMissed(false); say(P.smallToBig); }, [i]);
+  useEffect(() => { setDone([]); setBad(null); setMissed(false); ask(P.smallToBig); }, [i]);
   return (
     <div className="fade-in" key={i}>
       <Progress total={rounds.length} at={i} />

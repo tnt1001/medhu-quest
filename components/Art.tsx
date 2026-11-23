@@ -1,6 +1,6 @@
 import { MooshakArt } from "@/components/Cast";
 import type { Item, ShapeName } from "@/content/quests";
-import { VanaraArt } from "@/components/Cast";
+import { LotusArt, VanaraArt } from "@/components/Cast";
 
 export function ItemArt({ item, size = 48, color }: { item: Item; size?: number; color?: string }) {
   if (item === "modak") {
@@ -12,6 +12,7 @@ export function ItemArt({ item, size = 48, color }: { item: Item; size?: number;
     );
   }
   if (item === "vanara") return <VanaraArt size={size} />;
+  if (item === "lotus") return <LotusArt size={size} color={color} />;
   if (item === "stone") {
     return (
       <svg width={size} height={size} viewBox="0 0 48 48" aria-label="stone">
