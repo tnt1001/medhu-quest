@@ -8,6 +8,7 @@ export interface Result {
   tries: number;
   correct: number;
   triedAgain: boolean;
+  test?: { skill: string; label: string; check?: number; score: number }[];
 }
 
 export const emptyResult = (): Result => ({ tries: 0, correct: 0, triedAgain: false });

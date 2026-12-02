@@ -219,11 +219,11 @@ export function levelPlan(quest: Quest, seed: number) {
 }
 
 export function isLevelled(quest: Quest) {
-  return quest.game.type !== "check";
+  return quest.game.type !== "check" && quest.game.type !== "test";
 }
 
 export function countRounds(g: Game): number {
   if (g.type === "mixed") return g.parts.reduce((a, p) => a + countRounds(p), 0);
-  if (g.type === "check") return g.items.length;
+  if (g.type === "check" || g.type === "test") return g.items.length;
   return "rounds" in g && Array.isArray(g.rounds) ? g.rounds.length : 1;
 }

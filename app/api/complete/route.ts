@@ -16,6 +16,15 @@ export async function POST(req: Request) {
   for (const a of awards) {
     await sql`INSERT INTO rewards (kind, amount, reason, quest_day) VALUES ('star', ${a.amount}, ${a.reason}, ${day})`;
   }
+  // The Big Test also goes into Checks, scored on the same 12 Helper Test items as the baseline.
+  if (Array.isArray(body.test)) {
+    const scores = Array.from({ length: 12 }, (_, i) => {
+      const hits = (body.test as { check?: number; score: number }[]).filter((x) => x.check === i + 1);
+      return hits.length ? Math.max(0, Math.min(2, Math.min(...hits.map((h) => Number(h.score) || 0)))) : 0;
+    });
+    const total = scores.reduce((a, c) => a + c, 0);
+    await sql`INSERT INTO checks (label, scores, total) VALUES (${`After Arc ${day >= 37 ? 3 : 2} (app test)`}, ${JSON.stringify(scores)}, ${total})`;
+  }
   const [t] = await sql<{ total: number }>`SELECT COALESCE(SUM(amount),0)::int AS total FROM rewards WHERE kind = 'star'`;
   return Response.json({ stars, total: t.total, awards });
 }

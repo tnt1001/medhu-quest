@@ -10,11 +10,12 @@ import { EasyWin, GamePlayer, HearAgain, MistakeRound, sliceGame } from "@/compo
 import { warmupFor } from "@/lib/warmup";
 import { isLevelled } from "@/lib/levels";
 import { PASS, accuracy } from "@/lib/pass";
+import { TestReport, type TestScore } from "@/components/games/TestRunner";
 import LevelRunner from "@/components/LevelRunner";
 import { setProgressItem, type Result } from "@/components/games/common";
 import MuteToggle from "@/components/MuteToggle";
 import MusicToggle from "@/components/MusicToggle";
-import { ARCS, CARDS, QUESTS, STARS_PER_CARD, displayName, type Quest } from "@/content/quests";
+import { ARCS, CARDS, QUESTS, arcEndingOn, STARS_PER_CARD, displayName, type Quest } from "@/content/quests";
 import { SKILLS } from "@/content/skills";
 import { narrate, preload, say, sfx, sleep, stop } from "@/lib/audio";
 import type { Demo } from "@/content/quests";
@@ -169,7 +170,7 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
       const res = await fetch("/api/complete", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ day: quest.day, mooshakFixed, triedAgain: result?.triedAgain ?? false, summary: { ...result, scored: true, skill: quest.skill, game: quest.gameName } }),
+        body: JSON.stringify({ day: quest.day, mooshakFixed, triedAgain: result?.triedAgain ?? false, summary: { ...result, scored: !quest.test, skill: quest.skill, game: quest.gameName }, test: quest.test ? result?.test : undefined }),
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.error || "save failed");
@@ -334,7 +335,7 @@ export default function QuestPlayer({ quest }: { quest: Quest }) {
 
       {step === "easy" && <><EasyWin item={quest.easyWin.item} n={quest.easyWin.n} onDone={finish} /><HearAgain /></>}
 
-      {step === "reward" && <RewardScreen quest={quest} reward={reward} score={accuracy(result ? { ...result, scored: true } : null)} />}
+      {step === "reward" && <RewardScreen quest={quest} reward={reward} score={quest.test ? null : accuracy(result ? { ...result, scored: true } : null)} test={result?.test} />}
     </main>
   );
 }
@@ -350,12 +351,12 @@ function Confetti() {
   );
 }
 
-function RewardScreen({ quest, reward, score }: { quest: Quest; reward: { stars: number; total: number; error?: string } | null; score: number | null }) {
+function RewardScreen({ quest, reward, score, test }: { quest: Quest; reward: { stars: number; total: number; error?: string } | null; score: number | null; test?: TestScore[] }) {
   const passed = score === null || score >= PASS;
   if (!reward) return <p className="big center">Counting your stars...</p>;
   const before = reward.total >= 0 ? reward.total - reward.stars : -1;
   const newCard = before >= 0 && Math.floor(reward.total / STARS_PER_CARD) > Math.floor(before / STARS_PER_CARD) ? CARDS[Math.min(Math.floor(reward.total / STARS_PER_CARD) - 1, CARDS.length - 1)] : null;
-  const arc = passed ? ARCS.find((a) => a.days[1] === quest.day) : undefined;
+  const arc = passed ? arcEndingOn(quest.day) : undefined;
   const next = QUESTS.find((q) => q.day === quest.day + 1);
   return (
     <div className="center fade-in" style={{ position: "relative" }}>
@@ -396,6 +397,7 @@ function RewardScreen({ quest, reward, score }: { quest: Quest; reward: { stars:
           <p className="muted" style={{ margin: 0 }}>You finished {arc.title}.</p>
         </div>
       )}
+      {test && <TestReport scores={test} />}
       <p className="muted" style={{ fontWeight: 800 }}>{clean(quest.teaser)}</p>
       {reward.error && <p className="muted" style={{ fontSize: 13 }}>Stars not saved (offline?). Papa can add them in Admin.</p>}
       <div className="row" style={{ justifyContent: "center", marginTop: 12 }}>

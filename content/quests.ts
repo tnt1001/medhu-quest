@@ -26,7 +26,11 @@ export type Game =
   | { type: "corners"; rounds: string[] }
   | { type: "where"; rounds: Where[] }
   | { type: "sort"; rounds: string[] }
-  | { type: "need"; item: Item; rounds: [number, number][] };
+  | { type: "need"; item: Item; rounds: [number, number][] }
+  | { type: "test"; items: TestItem[] };
+
+/** One test question: which skill it measures and, if it matches, which Helper Test item (1-12). */
+export interface TestItem { skill: string; label: string; check?: number; game: Game }
 
 export type Where = "on" | "under" | "next to" | "behind" | "in front of";
 
@@ -85,6 +89,8 @@ export interface Quest {
   mistake?: { item: Item; shown: number; claim: number };
   easyWin: { item: Item; n: number };
   teaser: string;
+  /** A test chapter: no levels, no pass rule, results saved as a Helper Test check. */
+  test?: boolean;
 }
 
 export interface Arc {
@@ -98,8 +104,8 @@ export interface Arc {
 export const ARCS: Arc[] = [
   { id: 1, title: "The Modak Mission", costars: "Lord Ganesha + Mooshak", days: [1, 12], trophy: "Golden Modak" },
   { id: 2, title: "Ram vs Ravan: Battle of Lanka", costars: "Lord Ram + Lord Hanuman", days: [13, 24], trophy: "Ram's Golden Bow" },
-  { id: 3, title: "Durga vs Mahishasura", costars: "Goddess Durga", days: [25, 36], trophy: "Durga's Lion" },
-  { id: 4, title: "Krishna vs Kaliya", costars: "Lord Krishna", days: [37, 48], trophy: "Krishna's Flute" },
+  { id: 3, title: "Durga vs Mahishasura", costars: "Goddess Durga", days: [25, 37], trophy: "Durga's Lion" },
+  { id: 4, title: "Krishna vs Kaliya", costars: "Lord Krishna", days: [38, 49], trophy: "Krishna's Flute" },
 ];
 
 export const CARDS = [
@@ -964,10 +970,52 @@ export const QUESTS: Quest[] = [
     physical: { title: "Helper Test again", steps: ["Run the 12-item Medhu Maths Check today or tomorrow.", "Enter scores in Admin > Checks, label \"Day 42\"."] },
     mistake: { item: "lotus", shown: 11, claim: 12 },
     easyWin: { item: "lotus", n: 5 },
-    teaser: "[excited] Goddess Durga wins! Everyone celebrates Dussehra! Next: Lord Krishna and the river snake!",
+    teaser: "[excited] Goddess Durga wins! Everyone celebrates Dussehra! Next: Goddess Durga's BIG TEST!",
+  },
+  {
+    day: 37, title: "The Big Test", costars: ["Durga"], skill: "C2", review: [], test: true,
+    power: { name: "Test Champion", desc: "You showed ALL your maths powers!" },
+    story: [
+      { t: "[excited] You beat Mahishasura! Now Goddess Durga has one last challenge: the BIG TEST!", s: K({ cast: ["durga", "lion"], big: "TEST" }) },
+      { t: "[warmly] One question for every power you learned. Take your time. Papa will be so proud!", s: K({ cast: ["durga"], big: "★" }) },
+    ],
+    learn: [],
+    gameName: "The Big Test",
+    game: { type: "test", items: [
+      { skill: "C2", check: 1, label: "How many?", game: { type: "count", item: "lotus", rounds: [7] } },
+      { skill: "C3", check: 2, label: "Give exactly", game: { type: "giveN", item: "lotus", rounds: [8] } },
+      { skill: "C4", check: 3, label: "Still the same?", game: { type: "conserve", item: "lotus", rounds: [6] } },
+      { skill: "S2", check: 4, label: "Super eyes", game: { type: "flash", item: "lotus", layout: "scatter", rounds: [3, 5] } },
+      { skill: "S4", check: 5, label: "Five and more", game: { type: "flash", item: "lotus", layout: "frame10", rounds: [7] } },
+      { skill: "P2", check: 6, label: "Hiding in 5", game: { type: "shield", item: "lotus", rounds: [[5, 3]] } },
+      { skill: "P4", check: 7, label: "Hiding in 10", game: { type: "shield", item: "lotus", rounds: [[10, 6]] } },
+      { skill: "R3", check: 8, label: "One more", game: { type: "hop", mode: "guess", rounds: [[13, 1]] } },
+      { skill: "R3", check: 9, label: "One less", game: { type: "hop", mode: "guess", rounds: [[9, -1]] } },
+      { skill: "R4", check: 10, label: "Bigger number", game: { type: "cards", rounds: [[14, 17]] } },
+      { skill: "O1", check: 11, label: "Adding", game: { type: "army", item: "lotus", op: "add", rounds: [[3, 4]] } },
+      { skill: "O4", check: 12, label: "Count on", game: { type: "army", item: "lotus", op: "add", rounds: [[8, 3]] } },
+      { skill: "O2", label: "Taking away", game: { type: "army", item: "lotus", op: "take", rounds: [[7, 3]] } },
+      { skill: "O5", label: "How many more", game: { type: "need", item: "lotus", rounds: [[9, 5]] } },
+      { skill: "O3", label: "Doubles", game: { type: "army", item: "lotus", op: "add", rounds: [[4, 4]] } },
+      { skill: "R5", label: "Number line", game: { type: "place", max: 20, rounds: [15] } },
+      { skill: "G2", label: "Corners", game: { type: "corners", rounds: ["pentagon"] } },
+      { skill: "M2", label: "Patterns", game: { type: "pattern", rounds: [["red", "red", "blue", "red", "red"]] } },
+      { skill: "G3", label: "Where is it?", game: { type: "where", rounds: ["behind"] } },
+      { skill: "M4", label: "Sorting", game: { type: "sort", rounds: ["blue"] } },
+    ] },
+    easyWin: { item: "lotus", n: 5 },
+    teaser: "[excited] Test done! Next arc: Lord Krishna and the river snake!",
   },
 
 ];
+
+/** The arc whose big finale (last story chapter, not the test) is this day. */
+export function arcEndingOn(day: number) {
+  return ARCS.find((a) => {
+    const story = QUESTS.filter((q) => q.day >= a.days[0] && q.day <= a.days[1] && !q.test);
+    return story.length > 0 && story[story.length - 1].day === day;
+  });
+}
 
 export function questByDay(day: number) {
   return QUESTS.find((q) => q.day === day);

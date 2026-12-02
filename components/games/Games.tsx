@@ -11,6 +11,7 @@ import Companion from "@/components/Companion";
 import { BalloonGame, FeedGame, MemoryGame } from "./MoreGames";
 import { ArmyGame, CardsGame, HopGame, NOUN, ShieldGame, SizeGame, TensFrame } from "./BattleGames";
 import type { Layout } from "@/content/quests";
+import TestRunner from "./TestRunner";
 import { CornersGame, GapGame, JudgeGame, NeedGame, PlaceGame, SortGame, WhereGame } from "./DurgaGames";
 
 type Done = (r: Result) => void;
@@ -527,21 +528,22 @@ export function GamePlayer({ game, onDone, guided = false, companion = true }: {
       case "where": body = <WhereGame rounds={game.rounds} onDone={onDone} />; break;
       case "sort": body = <SortGame rounds={game.rounds} onDone={onDone} />; break;
       case "need": body = <NeedGame item={game.item} rounds={game.rounds} onDone={onDone} />; break;
+      case "test": body = <TestRunner items={game.items} onDone={onDone} />; break;
     }
   }
   return (
     <div>
       {guided && hint && <div className="hintbar">💡 {hint}</div>}
-      {companion && <HearAgain />}
+      {companion && game.type !== "test" && <HearAgain />}
       {body}
-      {companion && game.type !== "check" && <Companion hint={guided ? "Let's do it together!" : undefined} />}
+      {companion && game.type !== "check" && game.type !== "test" && <Companion hint={guided ? "Let's do it together!" : undefined} />}
     </div>
   );
 }
 
 // First round only (for "Try it with me") and the rest (for "You do it").
 export function sliceGame(game: Game, from: number, to?: number): Game | null {
-  if (game.type === "check") return from === 0 ? game : null;
+  if (game.type === "check" || game.type === "test") return from === 0 ? game : null;
   if (game.type === "mixed") return from === 0 && to === undefined ? game : from === 0 ? sliceGame(game.parts[0], 0, to) : game;
   const rounds = (game.rounds as unknown[]).slice(from, to);
   if (rounds.length === 0) return null;
