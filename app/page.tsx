@@ -6,6 +6,7 @@ import { DurgaArt, GaneshaArt, HanumanArt, KaaluArt, LionArt, RamArt } from "@/c
 import { Avatar } from "@/components/Avatars";
 import { SceneView } from "@/components/Scene";
 import LockModal from "@/components/LockModal";
+import { PieceArt } from "@/components/chess/Pieces";
 import MuteToggle from "@/components/MuteToggle";
 import MusicToggle from "@/components/MusicToggle";
 import { sfx } from "@/lib/audio";
@@ -70,6 +71,11 @@ export default function Home() {
         </div>
       </div>
 
+      <div className="track-switch">
+        <span className="pill pill-on">🔢 Maths</span>
+        <Link href="/chess" className="pill" style={{ textDecoration: "none" }}>♞ Chess</Link>
+      </div>
+
       <div className={`arc-hero arc-${arc.id}`}>
         {arc.id === 1 ? (
           <>
@@ -111,6 +117,17 @@ export default function Home() {
           </div>
         </Link>
       )}
+
+      <Link href="/chess" className="chess-banner" style={{ textDecoration: "none" }}>
+        <div className="row" style={{ gap: 0 }}>
+          <PieceArt c="w" k="N" size={40} /><div style={{ marginLeft: -12 }}><PieceArt c="w" k="K" size={40} /></div><div style={{ marginLeft: -12 }}><PieceArt c="b" k="K" size={40} /></div>
+        </div>
+        <div style={{ flex: 1 }}>
+          <div style={{ fontWeight: 900, fontSize: 16 }}>Chess Quest</div>
+          <div style={{ fontSize: 12, fontWeight: 800, color: "#7b5ea8" }}>Lord Ram vs Ravan on the chess board</div>
+        </div>
+        <span className="playbtn small" aria-hidden="true">▶</span>
+      </Link>
 
       <div className="row spread" style={{ margin: "18px 0 8px" }}>
         <div className="eyebrow">Arc {viewArc.id} games · {arcDone}/{arcQuests.length}</div>

@@ -2,11 +2,11 @@ import { db } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
 
-// Called by the kid side when a quest ends. Stars: 3 for finishing, +1 Mooshak fixed, +1 tried again after a miss.
+// Called by the kid side when a quest ends (maths quests 1-60, chess chapters 101-199). Stars: 3 for finishing, +1 Mooshak fixed, +1 tried again after a miss.
 export async function POST(req: Request) {
   const body = await req.json();
   const day = Number(body.day);
-  if (!Number.isInteger(day) || day < 1 || day > 60) return Response.json({ error: "bad day" }, { status: 400 });
+  if (!Number.isInteger(day) || day < 1 || (day > 60 && (day < 101 || day > 199))) return Response.json({ error: "bad day" }, { status: 400 });
   const awards: { amount: number; reason: string }[] = [{ amount: 3, reason: `Finished quest ${day}` }];
   if (body.mooshakFixed) awards.push({ amount: 1, reason: `Fixed Mooshak's mistake (quest ${day})` });
   if (body.triedAgain) awards.push({ amount: 1, reason: `Tried again after a miss (quest ${day})` });

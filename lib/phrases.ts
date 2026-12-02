@@ -1,6 +1,7 @@
 // Every line the app speaks. The TTS endpoint only voices lines in this list,
 // so the ElevenLabs key can't be used to generate arbitrary audio.
 import { QUESTS } from "@/content/quests";
+import { CHESS, CP, promptFor } from "@/content/chess";
 import { ENGLISH, HINDI_DEV } from "@/content/skills";
 
 export type Voice = "narrator" | "mooshak";
@@ -100,7 +101,17 @@ export function allPhrases(): { text: string; voice: Voice }[] {
   for (let n = 1; n <= 12; n++) add(P.mooshakClaimG(n), "mooshak");
   add(P.mooshakHmm, "mooshak");
   add(P.mooshakThanks, "mooshak");
-  return out;
+  // Chess track
+  for (const c of CHESS) {
+    add(c.title);
+    c.story.forEach((s) => add(s.t));
+    c.learn.forEach((l) => add(l.t));
+    add(c.teaser);
+    add(CP.newPower(c.power.name));
+    c.puzzles.forEach((p) => add(promptFor(p)));
+  }
+  Object.values(CP).forEach((v) => { if (typeof v === "string") add(v); });
+  return [...new Map(out.map((p) => [`${p.voice}|${p.text}`, p])).values()];
 }
 
 let cache: Set<string> | null = null;

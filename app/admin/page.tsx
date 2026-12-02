@@ -292,7 +292,8 @@ function RewardsTab({ data, reload }: { data: Data; reload: () => void }) {
       <div className="row" style={{ gap: 24, flexWrap: "wrap" }}>
         <div><div className="stat">{total}</div><div className="muted">stars</div></div>
         <div><div className="stat">{cards}</div><div className="muted">hero cards</div></div>
-        <div><div className="stat">{new Set(data.completions.map((c) => c.quest_day)).size}</div><div className="muted">quests done</div></div>
+        <div><div className="stat">{new Set(data.completions.filter((c) => c.quest_day < 100).map((c) => c.quest_day)).size}</div><div className="muted">quests done</div></div>
+        <div><div className="stat">{new Set(data.completions.filter((c) => c.quest_day > 100).map((c) => c.quest_day)).size}</div><div className="muted">chess games done</div></div>
       </div>
       <p className="muted" style={{ fontSize: 14 }}>Cards unlocked: {CARDS.slice(0, cards).map((c) => c.name).join(", ") || "none yet"}.</p>
       <h2>Give bonus stars</h2>
